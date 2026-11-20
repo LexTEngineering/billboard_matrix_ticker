@@ -49,8 +49,25 @@ void App::update() {
     // The indicator follows the server's real active state, including an
     // automatic timeout or browser-requested exit.
     display_.setConfigurationIndicator(webConfigServer_.isActive());
+    
+    
+    printChipTemperature(now);
 }
 
+void App::printChipTemperature(uint32_t now) {
+  
+  static uint32_t lastTempCheckAt_ = now;
+  
+  if (static_cast<uint32_t>(now - lastTempCheckAt_) < APP_GETTEEMP_POLL_INTERVAL_MS) {
+      return;
+  }
+  
+  lastTempCheckAt_ = now;
+  
+  float tempC = temperatureRead();
+  float tempF = (tempC * 1.8f) + 32.0f;
+  Serial.printf("Chip Temperature: %.2f °F\n", tempF);
+}
 
 void App::updateBootButton(uint32_t now) {
   
@@ -90,3 +107,5 @@ void App::updateBootButton(uint32_t now) {
         }
     }
 }
+
+

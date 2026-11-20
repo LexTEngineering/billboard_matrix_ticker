@@ -138,9 +138,9 @@ void WebConfigServer::handleApply() {
     if (!isValidColor(candidate.color)) {
         sendJson(400, "{\"message\":\"Choose a supported color or a #RRGGBB value.\"}");
         return;
-    }
+    }      
     if (!parseIntegerArg("speed", 1, 10, speed) ||
-        !parseIntegerArg("brightness", 1, 10, brightness) ||
+        !parseIntegerArg("brightness", SETTINGS_BRIGHTNESS_MINIMUM, SETTINGS_BRIGHTNESS_LIMIT, brightness) ||
         !parseIntegerArg("fontId", 1, 4, fontId)) {
         sendJson(400, "{\"message\":\"Speed, brightness, or font selection is invalid.\"}");
         return;

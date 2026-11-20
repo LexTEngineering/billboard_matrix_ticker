@@ -54,22 +54,11 @@ void MatrixDisplay::drawCanvas() {
     // A green perimeter communicates AP/configuration mode without stopping
     // the scrolling message beneath it.
     if (configurationIndicator_) {
-        const uint16_t green = matrix_.Color(255, 0, 0);
-        // I modified this to draw on the canvas
-        canvas_.drawRect(0,0,MATRIX_WIDTH, MATRIX_HEIGHT, green);
-        // for (uint8_t x = 0; x < MATRIX_WIDTH; ++x) {
-//             matrix_.drawPixel(x, 0, green);
-//             matrix_.drawPixel(x, MATRIX_HEIGHT - 1, green);
-//         }
-//         for (uint8_t y = 1; y < MATRIX_HEIGHT - 1; ++y) {
-//               matrix_.drawPixel(0, y, green);
-//               matrix_.drawPixel(MATRIX_WIDTH - 1, y, green);
-//             }
-//         }
+        // I modified this to draw on the canvas instead of the matrix
+        canvas_.drawRect(0,0,MATRIX_WIDTH, MATRIX_HEIGHT, matrix_.Color(0, 40, 0));
     }
     
-    matrix_.drawRGBBitmap(
-        0, 0, canvas_.getBuffer(), MATRIX_WIDTH, MATRIX_HEIGHT);
+    matrix_.drawRGBBitmap( 0, 0, canvas_.getBuffer(), MATRIX_WIDTH, MATRIX_HEIGHT);
 
     
     matrix_.show();

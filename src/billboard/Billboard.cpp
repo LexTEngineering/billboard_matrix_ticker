@@ -164,17 +164,15 @@ uint16_t Billboard::colorWheelContained(uint8_t resetCounter) {
 }
 
 uint16_t Billboard::colorWheelRedOrange(uint8_t saturation) {
-    static uint8_t counter = static_cast<uint8_t>(random(0, 256));
-    const uint8_t position = counter++;
+  static uint8_t counter = static_cast<uint8_t>(random(0, 256));
+  const uint8_t position = counter++;
 
-    const uint8_t ramp =
-        (position < 128) ? position * 2 : (255 - position) * 2;
+  const uint8_t ramp =
+      (position < 128) ? position * 2 : (255 - position) * 2;
 
-    const uint8_t red = saturation;
-    const uint8_t green = (ramp * saturation) >> 8;
-
-    return display_.matrix().Color(red, green, 0);
-
+  const uint8_t green = saturation;
+  const uint8_t red = (ramp * saturation) >> 8;
+  return display_.matrix().Color(red, green, 0);
 }
 
 uint16_t Billboard::colorWheelBluePurple(uint8_t saturation) {
@@ -192,15 +190,16 @@ uint16_t Billboard::colorWheelBluePurple(uint8_t saturation) {
 }
 
 uint16_t Billboard::colorWheelGreenYellow(uint8_t saturation) {
-    static uint8_t counter = static_cast<uint8_t>(random(0, 256));
-    const uint8_t position = counter++;
+  static uint8_t counter = static_cast<uint8_t>(random(0, 256));
+  const uint8_t position = counter++;
 
-    const uint8_t ramp =
-        (position < 128) ? position * 2 : (255 - position) * 2;
+  const uint8_t ramp =
+      (position < 128) ? position * 2 : (255 - position) * 2;
 
-    const uint8_t green = saturation;
-    const uint8_t red = (ramp * saturation) >> 8;
-    return display_.matrix().Color(red, green, 0);
+  const uint8_t red = saturation;
+  const uint8_t green = (ramp * saturation) >> 8;
+
+  return display_.matrix().Color(red, green, 0);
 }
 
 uint16_t Billboard::getRandomSkewedColor(uint8_t skew) {

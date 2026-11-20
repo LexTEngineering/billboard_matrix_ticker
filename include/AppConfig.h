@@ -1,6 +1,6 @@
 #pragma once
 
-#define BILLBOARD_VERSION        "0.2.3" // VERSION
+#define BILLBOARD_VERSION        "0.2.4" // VERSION
 
 // Waveshare ESP32-S3-Matrix hardware configuration.
 #define MATRIX_WIDTH             8
@@ -18,6 +18,7 @@
 #define AP_NO_CLIENT_TIMEOUT_MS 180000UL
 #define AP_HEARTBEAT_TIMEOUT_MS 60000UL
 #define AP_SESSION_POLL_INTERVAL_MS 100UL
+#define APP_GETTEEMP_POLL_INTERVAL_MS 10000UL
 #define AP_DISCONNECT_GRACE_MS  15000UL
 #define AP_EXIT_DELAY_MS        900UL
 
@@ -27,7 +28,11 @@
 
 // The Waveshare board warns that excessive LED brightness can cause overheating.
 // The original brightness curve is retained but capped for this first hardware port.
-#define MATRIX_BRIGHTNESS_LIMIT  80
+#define MATRIX_BRIGHTNESS_LIMIT   80
+#define MATRIX_BRIGHTNESS_MINIMUM 2
+
+#define SETTINGS_BRIGHTNESS_LIMIT   100
+#define SETTINGS_BRIGHTNESS_MINIMUM 1
 
 // Future option: wire the Adafruit Charger BFF monitor output to a suitable
 // ESP32-S3 ADC GPIO and implement monitoring before changing this to 1.
@@ -42,7 +47,7 @@
 #define DEFAULT_MESSAGE          "--- HELLO THE QUICK BROWN FOX JUMPED OVER THE LAZY DOG. --- The quick brown fox jumped over the lazy dog."
 #define DEFAULT_COLOR            "RAINBOW"
 #define DEFAULT_SPEED            9 // 1-10
-#define DEFAULT_BRIGHTNESS       2 // 1-10
+#define DEFAULT_BRIGHTNESS       20 // 1-100 // USED TO BE: #define DEFAULT_BRIGHTNESS       2 // 1-10
 #define DEFAULT_FONT             3 // 1-4
 
 #define MIN_H_SATURATION         70
@@ -50,4 +55,6 @@
 
 // Original NeoMatrix pixel order retained as the initial setting.
 // If RGB colors appear swapped on the Waveshare board, change NEO_GRB to NEO_RGB.
-#define MATRIX_PIXEL_ORDER       NEO_GRB
+#define MATRIX_PIXEL_ORDER       NEO_RGB
+
+

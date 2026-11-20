@@ -11,8 +11,10 @@ class App {
 public:
     void begin();
     void update();
+    
 
 private:
+    void printChipTemperature(uint32_t now);
     void updateBootButton(uint32_t now);
 
     BillboardModel model_;
