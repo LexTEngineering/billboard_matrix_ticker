@@ -3,9 +3,9 @@
 A class-based Arduino application port of the original RP2350 scrolling billboard
 to the Waveshare ESP32-S3-Matrix (8×8 RGB LED matrix).
 
-This project currently implements the scrolling display, configurable message
-appearance, and an ESP32 Preferences/NVS settings layer. Wi-Fi/AP content editing
-and battery monitoring are not implemented in this version.
+This project implements the scrolling display, configurable message appearance,
+ESP32 Preferences/NVS settings, and an initial browser-based configuration
+session over a temporary Wi-Fi SoftAP. Battery monitoring is not implemented.
 
 ## Hardware
 
@@ -16,6 +16,7 @@ and battery monitoring are not implemented in this version.
 - Arduino IDE board selection used for this project: **ESP32S3 Dev Module**
 - Matrix rotation: `MATRIX_ROTATION` in `include/AppConfig.h` (currently `1`)
 - Pixel order: `MATRIX_PIXEL_ORDER` in `include/AppConfig.h` (currently `NEO_GRB`)
+- BOOT button: GPIO0, active-low; hold for 1.5 seconds to enter configuration mode
 
 The original 10×6 canvas was changed to 8×8. Scrolling begins just beyond the
 right edge of the matrix. Font baselines and rotation are retained/adapted from
@@ -85,6 +86,8 @@ them together.
 | `SettingsPrefStorage` | Loads and saves settings using ESP32 Preferences/NVS |
 | `MatrixDisplay` | Wraps the NeoMatrix and drawing canvas |
 | `Billboard` | Selects fonts, calculates text width, scrolls, chooses colors, and renders frames |
+| `DeviceConfigSession` | Owns SoftAP lifecycle, browser heartbeat timeout, disconnect grace period, and delayed exit |
+| `WebConfigServer` | Owns HTTP routes and browser-based settings UI; validates and applies settings |
 
 `Billboard` receives references to the `MatrixDisplay` and `BillboardModel`
 objects owned by `App`. It therefore operates on the same live model and display
@@ -104,8 +107,8 @@ The intended startup flow is:
 4. The model sanitizes the values.
 5. The display and billboard are initialized from the model.
 
-A future web/AP interface can update the same live `BillboardModel`; saving
-through `SettingsPrefStorage` would persist those changes.
+`WebConfigServer` updates the same live `BillboardModel`; it persists accepted
+changes through `SettingsPrefStorage` and asks `Billboard` to redraw immediately.
 
 ## Current settings and persistence test mode
 
@@ -142,7 +145,7 @@ Current defaults are defined in `include/AppConfig.h`:
 | Color | `REDS` | `RAINBOW`, `RANDOM`, `REDS`, `GREENS`, `BLUES`, or `#RRGGBB` |
 | Speed | 9 | 1–10 |
 | Brightness | 2 | 1–10 |
-| Font ID | 3 | 1–3 accepted by `BillboardModel::sanitize()` |
+| Font ID | 3 | 1–4 accepted by `BillboardModel::sanitize()` |
 
 The original text settings files are retained under
 `reference_original_settings/` as reference material; the current application
@@ -150,20 +153,18 @@ reads its defaults from `AppConfig.h`, not from those text files.
 
 ### Fonts
 
-The current `BillboardModel::sanitize()` accepts font IDs 1–3:
+`BillboardModel::sanitize()` accepts font IDs 1–4, and the browser settings page
+exposes all four choices:
 
 | Font ID | Font |
 |---:|---|
 | 1 | `lexdigital_75pt7b` |
 | 2 | `Org_01` |
 | 3 | `lexdigital_76pt7b` |
+| 4 | `PicopixelLex` |
 
-`Billboard::selectFonts()` also contains a case 4/default branch selecting
-`PicopixelLex`, but the model currently sanitizes values above 3 back to
-`DEFAULT_FONT`. Therefore font ID 4 is not currently reachable through the
-model. If Picopixel is intended to be a selectable fourth font, update the
-sanitization range and the configuration comments/default documentation
-together.
+Font baselines and legibility still need physical testing and may be refined as a
+view-layer task.
 
 ## Color behavior
 
@@ -219,6 +220,47 @@ A bounded wait for the USB Serial connection can be useful during debugging,
 but avoid an unbounded `while (!Serial)` in a product build because it can
 prevent standalone startup when no computer is connected.
 
+## Browser configuration mode
+
+Hold the onboard BOOT button (GPIO0, active-low) for 1.5 seconds to start the
+configuration access point. The matrix continues scrolling and draws a green
+perimeter while configuration mode is active. Release the button after the
+hold; it does not need to remain pressed.
+
+Connect to the Wi-Fi network configured in `include/AppConfig.h`:
+
+- SSID: `AP_SSID` (default `Billboard-Setup`)
+- Password: `AP_PASSWORD` (default `Billboard`; change this for a product build)
+- Configuration page: `http://192.168.4.1`
+
+The browser page loads the current message, color, speed, brightness, and font.
+**Apply changes** validates the submitted values, writes them to Preferences/NVS,
+updates the live model, changes the display brightness, and restarts the message
+scroll from its beginning. The AP remains active so the user can make multiple
+adjustments. The page includes named color modes and a custom `#RRGGBB` color.
+
+The browser sends a heartbeat every 10 seconds. If the browser disappears while
+the phone remains associated with Wi-Fi, the heartbeat expires after 60 seconds
+and a 15-second grace period begins. If the phone disconnects from the AP, the
+same grace period is used. A phone that joins Wi-Fi but never opens the page is
+also timed out. An AP that never gets a client is retired after 180 seconds.
+The explicit **Exit configuration mode** button schedules shutdown after the
+HTTP response has been sent. These values are configurable in `AppConfig.h`.
+
+`DeviceConfigSession` is intentionally independent of billboard settings and
+HTTP route implementation. It manages SoftAP/session lifecycle only;
+`WebConfigServer` owns the HTTP endpoints and product-specific settings behavior.
+This separation is intended to make the session manager reusable in another
+ESP32 product. The current implementation supports one connected station.
+
+The current storage test mode still skips loading Preferences at startup. The
+namespace is nevertheless opened, so successful browser Apply operations can
+write settings. **Until startup loading is restored, those saved values will not
+be reloaded after a reboot**; the device will start with `AppConfig.h` defaults.
+To enable full persistence, return `isOpen_` from `SettingsPrefStorage::begin()`
+as described in the storage section above. This is intentionally left unchanged
+in this feature pass so the existing default-testing behavior is preserved.
+
 ## Brightness mapping
 
 The user brightness setting (1–10) is converted in `App::brightnessFromSetting()`
@@ -233,9 +275,9 @@ setting of 2 therefore maps to 16/255.
 
 ## Future work intentionally not implemented
 
-- Boot-button entry into AP/settings mode.
-- Browser-based editing and saving of the live settings model.
 - Optional battery monitoring.
+- More complete browser/AP session testing on hardware, including phone sleep,
+  Wi-Fi roaming, and repeated apply/exit cycles.
 - Enclosure thermal characterization and, if needed, temperature monitoring.
 
 `USE_BATTERY_V_MONITORING` is currently `0`. The earlier proposed charger-board
@@ -255,3 +297,7 @@ wiring and selected ESP32-S3 ADC pin before implementing battery measurement.
 - [ ] Repeat thermal checks in the intended enclosure, not only on the open
       development board.
 - [ ] Restore Preferences loading after default-setting experiments are complete.
+- [ ] Test BOOT hold, AP connection, repeated Apply operations, explicit Exit,
+      browser close, phone Wi-Fi disconnect, and automatic timeout.
+- [ ] Verify that the green perimeter remains visible without compromising
+      message legibility on the 8×8 matrix.

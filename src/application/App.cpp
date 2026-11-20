@@ -3,45 +3,90 @@
 
 #include <esp_system.h>
 
-uint8_t App::brightnessFromSetting(uint8_t bValue) const {
-    // Preserve the original brightness curve:
-    // 1-2 => x8, 3-8 => x10, 9-10 => x11.
-    uint16_t brightness;
-
-    if (bValue <= 2) {
-        brightness = bValue * 8;
-    } else if (bValue >= 9) { 
-      brightness = bValue * 11;
-    } else {
-        brightness = bValue * 10;
-    }
-
-    if (brightness > MATRIX_BRIGHTNESS_LIMIT) {
-        brightness = MATRIX_BRIGHTNESS_LIMIT;
-    }
-
-    return static_cast<uint8_t>(brightness);
-}
-
 void App::begin() {
     
     Serial.printf("BILLBOARD_VERSION: %s \n",BILLBOARD_VERSION);
     
     randomSeed(esp_random());
 
-    model_.setDefaults();
-
+    // BillboardModel initializes itself with defaults in its constructor.
+    // Load persisted settings over those defaults when Preferences is available.
     if (settingsPrefStorage_.begin()) {
         settingsPrefStorage_.load(model_);
     }
 
     model_.sanitize();
 
-    display_.begin(brightnessFromSetting(model_.brightness));
-    
+    display_.begin(0);
+    display_.setBrightnessFromSetting(model_.brightness);
+
     billboard_.begin();
+
+    pinMode(BOOT_BUTTON_PIN, INPUT_PULLUP);
+    DeviceConfigSessionConfig sessionConfig;
+    sessionConfig.ssid = AP_SSID;
+    sessionConfig.password = AP_PASSWORD;
+    sessionConfig.channel = AP_CHANNEL;
+    sessionConfig.maxConnections = AP_MAX_CONNECTIONS;
+    sessionConfig.noClientTimeoutMs = AP_NO_CLIENT_TIMEOUT_MS;
+    sessionConfig.heartbeatTimeoutMs = AP_HEARTBEAT_TIMEOUT_MS;
+    sessionConfig.disconnectGraceMs = AP_DISCONNECT_GRACE_MS;
+    sessionConfig.exitDelayMs = AP_EXIT_DELAY_MS;
+    configSession_.begin(sessionConfig);
+    webConfigServer_.begin();
 }
 
 void App::update() {
-    billboard_.update(millis());
+
+    const uint32_t now = millis();
+
+    updateBootButton(now);
+
+    billboard_.update(now);
+
+    webConfigServer_.update(now);
+
+    // The indicator follows the server's real active state, including an
+    // automatic timeout or browser-requested exit.
+    display_.setConfigurationIndicator(webConfigServer_.isActive());
+}
+
+
+void App::updateBootButton(uint32_t now) {
+  
+    if (static_cast<uint32_t>(now - lastButtonCheckAt_) < APP_BUTTON_POLL_INTERVAL_MS) {
+        return;
+    }
+
+    lastButtonCheckAt_ = now;
+
+    const bool pressed = digitalRead(BOOT_BUTTON_PIN) == LOW;
+
+    if (!pressed) {
+        bootButtonPressedAt_ = 0;
+        bootButtonHoldTriggered_ = false;
+        return;
+    }
+
+    if (bootButtonPressedAt_ == 0) {
+        bootButtonPressedAt_ = now;
+        return;
+    }
+
+    if (!bootButtonHoldTriggered_ &&
+        static_cast<uint32_t>(now - bootButtonPressedAt_) >= AP_BUTTON_HOLD_MS) {
+        bootButtonHoldTriggered_ = true;
+        if (!webConfigServer_.isActive()) {
+
+            if (webConfigServer_.start(now)) {
+
+                display_.setConfigurationIndicator(true);
+
+                Serial.println("[APP] Configuration mode active.");
+
+            } else {
+                Serial.println("[APP] Could not start configuration mode.");
+            }
+        }
+    }
 }

@@ -10,6 +10,8 @@ public:
 
     void begin(uint8_t brightness);
     void setBrightness(uint8_t brightness);
+    void setBrightnessFromSetting(uint8_t setting);
+    void setConfigurationIndicator(bool enabled);
     void clear();
     void show();
     void drawCanvas();
@@ -20,4 +22,5 @@ public:
 private:
     Adafruit_NeoMatrix matrix_;
     GFXcanvas16 canvas_;
+    bool configurationIndicator_ = false;
 };

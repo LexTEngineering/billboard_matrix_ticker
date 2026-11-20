@@ -3,19 +3,19 @@
 
 bool SettingsPrefStorage::begin() {
     isOpen_ = preferences_.begin("billboard", false);
-    // override so we can test other settings...
-    // return isOpen_;
-    return false;
+    
+    return isOpen_;
+    // FOR TESTIN'!!! override so we can test other settings...
+    // return false;
 }
 
-bool SettingsPrefStorage::load(BillboardModel& settings) {
+bool SettingsPrefStorage::load(BillboardModel& model) {
     
     if (!isOpen_) {
         
+        model.setDefaults();
         
-        settings.setDefaults();
-        
-        Serial.printf("Pref Msg: %s \n", settings.message.c_str());
+        Serial.printf("Pref Msg: %s \n", model.message.c_str());
         
         return false;
     }
@@ -28,33 +28,33 @@ bool SettingsPrefStorage::load(BillboardModel& settings) {
         // For a future schema change, add a case to migrate() for each
         // older version whose stored fields can be preserved.
         if (storedVersion < SETTINGS_VERSION &&
-            migrate(storedVersion, settings)) {
-            return save(settings);
+            migrate(storedVersion, model)) {
+            return save(model);
         }
 
         // Unknown or newer schema: do not interpret incompatible data.
-        settings.setDefaults();
-        return save(settings);
+        model.setDefaults();
+        return save(model);
     }
     
-    settings.message = preferences_.getString("message", DEFAULT_MESSAGE);
-    settings.color = preferences_.getString("color", DEFAULT_COLOR);
-    settings.speed = preferences_.getUChar("speed", DEFAULT_SPEED);
-    settings.brightness = preferences_.getUChar("bright", DEFAULT_BRIGHTNESS);
-    settings.fontId = preferences_.getUChar("font", DEFAULT_FONT);
+    model.message = preferences_.getString("message", DEFAULT_MESSAGE);
+    model.color = preferences_.getString("color", DEFAULT_COLOR);
+    model.speed = preferences_.getUChar("speed", DEFAULT_SPEED);
+    model.brightness = preferences_.getUChar("bright", DEFAULT_BRIGHTNESS);
+    model.fontId = preferences_.getUChar("font", DEFAULT_FONT);
 
-    settings.sanitize();
+    model.sanitize();
     return true;
 }
 
 bool SettingsPrefStorage::migrate(
     uint16_t storedVersion,
-    BillboardModel& settings) {
+    BillboardModel& model) {
 
     switch (storedVersion) {
         case 0:
             // First installation: there are no prior user settings to migrate.
-            settings.setDefaults();
+            model.setDefaults();
             return true;
 
         // Example for a future version 2:
@@ -67,12 +67,12 @@ bool SettingsPrefStorage::migrate(
     }
 }
 
-bool SettingsPrefStorage::save(const BillboardModel& settings) {
+bool SettingsPrefStorage::save(const BillboardModel& model) {
     if (!isOpen_) {
         return false;
     }
 
-    BillboardModel cleanSettings = settings;
+    BillboardModel cleanSettings = model;
     cleanSettings.sanitize();
 
     bool ok = true;
@@ -86,7 +86,7 @@ bool SettingsPrefStorage::save(const BillboardModel& settings) {
     return ok;
 }
 
-bool SettingsPrefStorage::resetToDefaults(BillboardModel& settings) {
-    settings.setDefaults();
-    return save(settings);
+bool SettingsPrefStorage::resetToDefaults(BillboardModel& model) {
+    model.setDefaults();
+    return save(model);
 }

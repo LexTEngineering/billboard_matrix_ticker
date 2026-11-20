@@ -10,12 +10,15 @@ Billboard::Billboard(MatrixDisplay& display, BillboardModel& model) : display_(d
 }
 
 void Billboard::begin() {
+    applySettings();
+}
+
+void Billboard::applySettings() {
     model_.sanitize();
     selectFonts();
     calculateTextWidth();
 
     // Original speed control: 1 is slowest, 10 is fastest.
-    // This retains the original map(1..10, 200..about 29 ms) behavior.
     scrollIntervalMs_ = static_cast<uint16_t>(
         map(model_.speed, 1, 11, 200, 11));
 
@@ -30,8 +33,11 @@ void Billboard::begin() {
         textColor_ = display_.matrix().Color(255, 255, 255);
     }
 
+    // Restart the message from its beginning after a settings change.
     textX_ = MATRIX_WIDTH + 1;
     nextFrameAt_ = millis();
+    updateTextColor();
+    renderCurrentFrame();
 }
 
 void Billboard::update(uint32_t now) {
@@ -45,7 +51,6 @@ void Billboard::update(uint32_t now) {
 
     if (textX_ <= -static_cast<int16_t>(textWidth_)) {
         textX_ = MATRIX_WIDTH + 1;
-        Serial.println("Loooping...");
 
         randomSaturation_ = static_cast<uint8_t>(
             random(MIN_H_SATURATION, MAX_H_SATURATION));

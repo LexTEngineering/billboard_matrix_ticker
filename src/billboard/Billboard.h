@@ -9,6 +9,7 @@ public:
     Billboard(MatrixDisplay& display, BillboardModel& settings);
 
     void begin();
+    void applySettings();
     void update(uint32_t now);
 
 private:

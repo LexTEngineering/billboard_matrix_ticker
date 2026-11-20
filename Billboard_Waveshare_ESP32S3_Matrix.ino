@@ -4,11 +4,9 @@ App app;
 
 void setup() {
 
-    delay(2000);
-
     Serial.begin(115200);
 
-    delay(1500);
+    delay(200);
 
     app.begin();
 }

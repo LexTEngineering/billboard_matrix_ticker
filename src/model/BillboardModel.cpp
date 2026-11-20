@@ -65,7 +65,7 @@ void BillboardModel::sanitize() {
         brightness = DEFAULT_BRIGHTNESS;
     }
 
-    if (fontId < 1 || fontId > 3) {
+    if (fontId < 1 || fontId > 4) {
         fontId = DEFAULT_FONT;
     }
 }

@@ -6,13 +6,13 @@
 class SettingsPrefStorage {
 public:
     bool begin();
-    bool load(BillboardModel& settings);
-    bool save(const BillboardModel& settings);
-    bool resetToDefaults(BillboardModel& settings);
+    bool load(BillboardModel& model);
+    bool save(const BillboardModel& model);
+    bool resetToDefaults(BillboardModel& model);
 
 private:
     Preferences preferences_;
-    bool migrate(uint16_t storedVersion, BillboardModel& settings);
+    bool migrate(uint16_t storedVersion, BillboardModel& model);
 
     bool isOpen_ = false;
 };
