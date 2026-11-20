@@ -1,0 +1,6 @@
+# Personal archives and experimental material
+/~archive/
+/~scratchspace/
+
+# macOS metadata
+.DS_Store
