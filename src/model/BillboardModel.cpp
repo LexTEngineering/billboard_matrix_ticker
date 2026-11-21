@@ -64,8 +64,6 @@ void BillboardModel::sanitize() {
     if (brightness < SETTINGS_BRIGHTNESS_MINIMUM || brightness > SETTINGS_BRIGHTNESS_LIMIT) {
         brightness = DEFAULT_BRIGHTNESS;
     }
-    // we need to interpolate the brightens from 1-100 to MATRIX_BRIGHTNESS_MINIMUM-MATRIX_BRIGHTNESS_LIMIT
-    brightness = map(brightness,0,100,MATRIX_BRIGHTNESS_MINIMUM,MATRIX_BRIGHTNESS_LIMIT);
 
     if (fontId < 1 || fontId > 4) {
         fontId = DEFAULT_FONT;

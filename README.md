@@ -14,8 +14,8 @@ session over a temporary Wi-Fi SoftAP. Battery monitoring is not implemented.
 - LED matrix: 8×8 RGB LEDs
 - Matrix data GPIO: 14
 - Arduino IDE board selection used for this project: **ESP32S3 Dev Module**
-- Matrix rotation: `MATRIX_ROTATION` in `include/AppConfig.h` (currently `1`)
-- Pixel order: `MATRIX_PIXEL_ORDER` in `include/AppConfig.h` (currently `NEO_GRB`)
+- Matrix rotation: `MATRIX_ROTATION` in `include/AppConfig.h` (currently `2`)
+- Pixel order: `MATRIX_PIXEL_ORDER` in `include/AppConfig.h` (currently `NEO_RGB`)
 - BOOT button: GPIO0, active-low; hold for 1.5 seconds to enter configuration mode
 
 The original 10×6 canvas was changed to 8×8. Scrolling begins just beyond the
@@ -110,30 +110,13 @@ The intended startup flow is:
 `WebConfigServer` updates the same live `BillboardModel`; it persists accepted
 changes through `SettingsPrefStorage` and asks `Billboard` to redraw immediately.
 
-## Current settings and persistence test mode
+## Settings persistence
 
-**The current source intentionally bypasses loading saved Preferences values.**
-In `src/storage/SettingsPrefStorage.cpp`, `SettingsPrefStorage::begin()` calls
-`preferences_.begin("billboard", false)` but then returns `false` instead of
-returning `isOpen_`.
-
-As a result, the `if (settingsPrefStorage_.begin())` condition in `App::begin()`
-is false and `load(model_)` is skipped. `App::begin()` has already called
-`model_.setDefaults()`, so the application starts from the defaults in
-`include/AppConfig.h`. This is useful while repeatedly changing the defaults
-and testing the display without previously saved values overriding them.
-
-To restore normal loading behavior, change the return at the end of
-`SettingsPrefStorage::begin()` back to:
-
-```cpp
-return isOpen_;
-```
-
-Then `App::begin()` will call `load(model_)` when Preferences opens successfully.
-The Preferences namespace is currently opened even though the method returns
-false; the test bypass skips the load call, rather than disabling the Preferences
-driver entirely.
+`SettingsPrefStorage::begin()` returns whether the Preferences namespace opened
+successfully. When it does, `App::begin()` loads the saved settings into the
+model. Browser Apply operations persist accepted settings to NVS, and those
+settings are loaded again after reboot. If Preferences cannot be opened, the
+model retains its compiled defaults.
 
 ## Default settings
 
@@ -142,9 +125,9 @@ Current defaults are defined in `include/AppConfig.h`:
 | Setting | Current default | Validated range / values |
 |---|---:|---|
 | Message | `DEFAULT_MESSAGE` | Non-empty; truncated to `MAX_MESSAGE_LENGTH` |
-| Color | `REDS` | `RAINBOW`, `RANDOM`, `REDS`, `GREENS`, `BLUES`, or `#RRGGBB` |
+| Color | `RAINBOW` | `RAINBOW`, `RANDOM`, `REDS`, `GREENS`, `BLUES`, or `#RRGGBB` |
 | Speed | 9 | 1–10 |
-| Brightness | 2 | 1–10 |
+| Brightness | 20 | 0–100 percentage |
 | Font ID | 3 | 1–4 accepted by `BillboardModel::sanitize()` |
 
 The original text settings files are retained under
@@ -180,8 +163,9 @@ Supported model values:
 The color animation functions generate their colors through
 `Adafruit_NeoMatrix::Color()`. The physical appearance depends on the selected
 pixel order and the board's LED wiring. `MATRIX_PIXEL_ORDER` is currently
-`NEO_GRB`; if red and green appear interchanged on the physical matrix, verify
-the pixel-order setting and the color-function routing together.
+`NEO_RGB`, confirmed by physical testing on the Waveshare board. If colors
+appear incorrect after a future wiring or library change, verify pixel order and
+the color-function routing together.
 
 The current `Billboard::updateTextColor()` routes `REDS` to
 `colorWheelGreenYellow()` and `GREENS` to `colorWheelRedOrange()`. These routes
@@ -195,10 +179,9 @@ The sketch starts Serial at 115200 baud in `setup()`.
 
 The current source emits:
 - `BILLBOARD_VERSION` from `App::begin()`.
-- `Pref Msg` from `SettingsPrefStorage::load()`, but this message will not appear
-  while the current test-mode return value skips `load()`.
-- `Loooping...` from `Billboard::update()` only when the complete message has
-  scrolled past the display and the next pass begins.
+- `Pref Msg` from `SettingsPrefStorage::load()` when Preferences loading succeeds.
+- `Chip Temperature` from `App::printChipTemperature()` at the configured
+  temperature polling interval.
 
 There are not currently Serial messages in every class method. In particular,
 `Billboard::begin()` and most display/storage methods do not print diagnostics.
@@ -223,14 +206,15 @@ prevent standalone startup when no computer is connected.
 ## Browser configuration mode
 
 Hold the onboard BOOT button (GPIO0, active-low) for 1.5 seconds to start the
-configuration access point. The matrix continues scrolling and draws a green
-perimeter while configuration mode is active. Release the button after the
+configuration access point. The matrix continues scrolling and draws the
+configuration perimeter while configuration mode is active (currently rendered
+using the project's green indicator color setting). Release the button after the
 hold; it does not need to remain pressed.
 
 Connect to the Wi-Fi network configured in `include/AppConfig.h`:
 
-- SSID: `AP_SSID` (default `Billboard-Setup`)
-- Password: `AP_PASSWORD` (default `Billboard`; change this for a product build)
+- SSID: `AP_SSID` (default `BillboardBroach`)
+- Password: `AP_PASSWORD` (currently `billboard`; replace the shared development credential before product release)
 - Configuration page: `http://192.168.4.1`
 
 The browser page loads the current message, color, speed, brightness, and font.
@@ -253,29 +237,25 @@ HTTP route implementation. It manages SoftAP/session lifecycle only;
 This separation is intended to make the session manager reusable in another
 ESP32 product. The current implementation supports one connected station.
 
-The current storage test mode still skips loading Preferences at startup. The
-namespace is nevertheless opened, so successful browser Apply operations can
-write settings. **Until startup loading is restored, those saved values will not
-be reloaded after a reboot**; the device will start with `AppConfig.h` defaults.
-To enable full persistence, return `isOpen_` from `SettingsPrefStorage::begin()`
-as described in the storage section above. This is intentionally left unchanged
-in this feature pass so the existing default-testing behavior is preserved.
+The current source loads Preferences at startup when the namespace opens
+successfully. Browser Apply operations save accepted settings to NVS, and those
+settings are loaded again after reboot.
 
 ## Brightness mapping
 
-The user brightness setting (1–10) is converted in `App::brightnessFromSetting()`
-using the retained original curve:
-
-- 1–2: setting × 8
-- 3–8: setting × 10
-- 9–10: setting × 11
-
-The result is capped at `MATRIX_BRIGHTNESS_LIMIT` (80). The current default
-setting of 2 therefore maps to 16/255.
+The user-facing brightness setting is an integer percentage from 0 to 100.
+`BillboardModel` validates and retains that percentage unchanged, and
+`SettingsPrefStorage` persists the same value. `MatrixDisplay::setBrightnessFromSetting()`
+performs the hardware conversion at the display boundary, mapping 0–100 to the
+configured hardware range (`MATRIX_BRIGHTNESS_MINIMUM` 2 through
+`MATRIX_BRIGHTNESS_LIMIT` 80). This keeps UI values, model state, and stored
+Preferences values in the same units and prevents repeated sanitization from
+remapping an already-converted value.
 
 ## Future work intentionally not implemented
 
 - Optional battery monitoring.
+- Per-device SoftAP credentials and a secure provisioning/onboarding flow before product release.
 - More complete browser/AP session testing on hardware, including phone sleep,
   Wi-Fi roaming, and repeated apply/exit cycles.
 - Enclosure thermal characterization and, if needed, temperature monitoring.
@@ -299,5 +279,5 @@ wiring and selected ESP32-S3 ADC pin before implementing battery measurement.
 - [ ] Restore Preferences loading after default-setting experiments are complete.
 - [ ] Test BOOT hold, AP connection, repeated Apply operations, explicit Exit,
       browser close, phone Wi-Fi disconnect, and automatic timeout.
-- [ ] Verify that the green perimeter remains visible without compromising
-      message legibility on the 8×8 matrix.
+- [ ] Verify that the configuration perimeter remains visible without
+      compromising message legibility on the 8×8 matrix.

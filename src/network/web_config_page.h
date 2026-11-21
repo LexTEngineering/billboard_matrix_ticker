@@ -37,7 +37,7 @@ button{border:0;border-radius:10px;padding:13px 16px;font:inherit;font-weight:70
 <p class="colorHint">Tap the swatch to choose a color, or enter a #RRGGBB value.</p>
 </div>
 <label for="speed">Scroll speed</label><div class="rangeRow"><input id="speed" name="speed" type="range" min="1" max="10"><output id="speedValue"></output></div>
-<label for="brightness">Brightness</label><div class="rangeRow"><input id="brightness" name="brightness" type="range" min="1" max="10"><output id="brightnessValue"></output></div>
+<label for="brightness">Brightness</label><div class="rangeRow"><input id="brightness" name="brightness" type="range" min="0" max="100"><output id="brightnessValue"></output></div>
 <label for="fontId">Font</label><select id="fontId" name="fontId"><option value="1">1 — Lex Digital</option><option value="2">2 — Org 01</option><option value="3">3 — Lex Digital (alternate)</option><option value="4">4 — Picopixel</option></select>
 <button class="primary" type="submit">Apply changes</button>
 </form>

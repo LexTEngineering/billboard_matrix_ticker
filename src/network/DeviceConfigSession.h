@@ -6,8 +6,8 @@
 // Reusable SoftAP/session lifecycle. It deliberately knows nothing about the
 // product settings, HTTP routes, or display.
 struct DeviceConfigSessionConfig {
-    const char* ssid = "Billboard-Setup";
-    const char* password = "Billboard"; // WPA2 password; change for a product build.
+    const char* ssid = "BillboardBroach";
+    const char* password = "billboard"; // Development credential; replace before product release.
     uint8_t channel = 1;
     uint8_t maxConnections = 1;
     uint32_t noClientTimeoutMs = 180000UL;

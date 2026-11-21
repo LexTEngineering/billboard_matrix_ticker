@@ -1,6 +1,6 @@
 #pragma once
 
-#define BILLBOARD_VERSION        "0.2.4" // VERSION
+#define BILLBOARD_VERSION        "0.2.5" // VERSION
 
 // Waveshare ESP32-S3-Matrix hardware configuration.
 #define MATRIX_WIDTH             8
@@ -26,13 +26,14 @@
 // Change to 0, 1, 2, or 3 if the physical scrolling direction needs adjustment.
 #define MATRIX_ROTATION          2
 
-// The Waveshare board warns that excessive LED brightness can cause overheating.
-// The original brightness curve is retained but capped for this first hardware port.
-#define MATRIX_BRIGHTNESS_LIMIT   80
-#define MATRIX_BRIGHTNESS_MINIMUM 2
+// Hardware brightness is deliberately capped below the NeoPixel maximum.
+// User settings remain a 0-100 percentage; MatrixDisplay maps that percentage
+// to this hardware range.
+#define MATRIX_BRIGHTNESS_LIMIT   84
+#define MATRIX_BRIGHTNESS_MINIMUM 4
 
 #define SETTINGS_BRIGHTNESS_LIMIT   100
-#define SETTINGS_BRIGHTNESS_MINIMUM 1
+#define SETTINGS_BRIGHTNESS_MINIMUM 0
 
 // Future option: wire the Adafruit Charger BFF monitor output to a suitable
 // ESP32-S3 ADC GPIO and implement monitoring before changing this to 1.
@@ -47,14 +48,13 @@
 #define DEFAULT_MESSAGE          "--- HELLO THE QUICK BROWN FOX JUMPED OVER THE LAZY DOG. --- The quick brown fox jumped over the lazy dog."
 #define DEFAULT_COLOR            "RAINBOW"
 #define DEFAULT_SPEED            9 // 1-10
-#define DEFAULT_BRIGHTNESS       20 // 1-100 // USED TO BE: #define DEFAULT_BRIGHTNESS       2 // 1-10
+#define DEFAULT_BRIGHTNESS       20 // 0-100 user-facing percentage
 #define DEFAULT_FONT             3 // 1-4
 
 #define MIN_H_SATURATION         70
 #define MAX_H_SATURATION         256
 
-// Original NeoMatrix pixel order retained as the initial setting.
-// If RGB colors appear swapped on the Waveshare board, change NEO_GRB to NEO_RGB.
+// Physical testing on the Waveshare board confirmed NEO_RGB pixel order.
 #define MATRIX_PIXEL_ORDER       NEO_RGB
 
 
