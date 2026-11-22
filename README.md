@@ -16,7 +16,7 @@ session over a temporary Wi-Fi SoftAP. Battery monitoring is not implemented.
 - Arduino IDE board selection used for this project: **ESP32S3 Dev Module**
 - Matrix rotation: `MATRIX_ROTATION` in `include/AppConfig.h` (currently `2`)
 - Pixel order: `MATRIX_PIXEL_ORDER` in `include/AppConfig.h` (currently `NEO_RGB`)
-- BOOT button: GPIO0, active-low; hold for 1.5 seconds to enter configuration mode
+- BOOT button: GPIO0, active-low; hold for 1.5 seconds to toggle configuration mode on/off
 
 The original 10×6 canvas was changed to 8×8. Scrolling begins just beyond the
 right edge of the matrix. Font baselines and rotation are retained/adapted from
@@ -205,11 +205,12 @@ prevent standalone startup when no computer is connected.
 
 ## Browser configuration mode
 
-Hold the onboard BOOT button (GPIO0, active-low) for 1.5 seconds to start the
-configuration access point. The matrix continues scrolling and draws the
-configuration perimeter while configuration mode is active (currently rendered
-using the project's green indicator color setting). Release the button after the
-hold; it does not need to remain pressed.
+Hold the onboard BOOT button (GPIO0, active-low) for 1.5 seconds to toggle the
+configuration access point. When the AP is inactive, a long press starts it.
+Release the button, then hold it again for 1.5 seconds to stop the HTTP server
+and disconnect the AP. Each hold triggers only once; the button does not need
+to remain pressed after the action. The matrix continues scrolling and draws
+the configuration perimeter while configuration mode is active.
 
 Connect to the Wi-Fi network configured in `include/AppConfig.h`:
 
@@ -218,7 +219,9 @@ Connect to the Wi-Fi network configured in `include/AppConfig.h`:
 - Configuration page: `http://192.168.4.1`
 
 The browser page loads the current message, color, speed, brightness, and font.
-**Apply changes** validates the submitted values, writes them to Preferences/NVS,
+The message field accepts up to `MAX_MESSAGE_LENGTH` characters (currently 512)
+and displays four lines at a time. **Apply changes** validates the submitted
+values, writes them to Preferences/NVS,
 updates the live model, changes the display brightness, and restarts the message
 scroll from its beginning. The AP remains active so the user can make multiple
 adjustments. The page includes named color modes and a custom `#RRGGBB` color.
@@ -228,7 +231,7 @@ the phone remains associated with Wi-Fi, the heartbeat expires after 60 seconds
 and a 15-second grace period begins. If the phone disconnects from the AP, the
 same grace period is used. A phone that joins Wi-Fi but never opens the page is
 also timed out. An AP that never gets a client is retired after 180 seconds.
-The explicit **Exit configuration mode** button schedules shutdown after the
+The explicit **Exit and disconnect** button schedules shutdown after the
 HTTP response has been sent. These values are configurable in `AppConfig.h`.
 
 `DeviceConfigSession` is intentionally independent of billboard settings and

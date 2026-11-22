@@ -94,16 +94,17 @@ void App::updateBootButton(uint32_t now) {
         static_cast<uint32_t>(now - bootButtonPressedAt_) >= AP_BUTTON_HOLD_MS) {
         bootButtonHoldTriggered_ = true;
         if (!webConfigServer_.isActive()) {
-
             if (webConfigServer_.start(now)) {
-
                 display_.setConfigurationIndicator(true);
-
                 Serial.println("[APP] Configuration mode active.");
-
             } else {
                 Serial.println("[APP] Could not start configuration mode.");
             }
+        } else {
+            // A second deliberate hold toggles configuration mode off.
+            webConfigServer_.stop();
+            display_.setConfigurationIndicator(false);
+            Serial.println("[APP] Configuration mode stopped by BOOT button.");
         }
     }
 }

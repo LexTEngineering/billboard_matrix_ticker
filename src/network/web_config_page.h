@@ -9,24 +9,29 @@ static const char WEB_CONFIG_PAGE[] PROGMEM = R"HTML(
 <title>Billboard Setup</title>
 <style>
 :root{color-scheme:dark;font-family:system-ui,sans-serif;background:#10151c;color:#eef3f8}
-body{max-width:560px;margin:0 auto;padding:22px 16px 40px}
-h1{font-size:1.55rem;margin-bottom:4px}.sub{color:#aab6c4;margin-top:0}
-label{display:block;font-weight:600;margin:17px 0 6px}
-input,select{box-sizing:border-box;width:100%;padding:12px;border:1px solid #465363;border-radius:9px;background:#1b2531;color:#fff;font:inherit}
-input[type=range]{padding:0} .rangeRow{display:flex;align-items:center;gap:12px}.rangeRow input{flex:1}.rangeRow output{min-width:2em;text-align:right}
+body{box-sizing:border-box;width:100%;max-width:560px;margin:0 auto;padding:24px 22px 40px}
+h1{font-size:1.55rem;margin-bottom:4px}
+label{display:block;font-weight:600;margin:23px 0 10px}
+input,select,textarea{box-sizing:border-box;width:100%;padding:12px;border:1px solid #465363;border-radius:9px;background:#1b2531;color:#fff;font:inherit}
+textarea{min-height:7em;line-height:1.4;resize:vertical}
+input[type=range]{height:32px;padding:0;border:0;background:transparent;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:8px;background:#465363}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border:0;border-radius:50%;background:#36c879}
+input[type=range]::-moz-range-track{height:8px;border-radius:8px;background:#465363}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radius:50%;background:#36c879}
+.rangeRow{display:flex;align-items:center;gap:14px;min-height:44px}.rangeRow input{flex:1}.rangeRow output{min-width:2.5em;text-align:right}
 .colorControls{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
 #customColor{width:64px;height:48px;padding:4px;cursor:pointer;touch-action:manipulation}
 #customHex{min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;text-transform:uppercase}
 .colorHint{font-size:.8rem;color:#9eacba;margin:7px 0 0}
-@media(max-width:360px){.colorControls{grid-template-columns:56px minmax(0,1fr);gap:9px}#customColor{width:56px}}
+@media(max-width:360px){body{padding-left:18px;padding-right:18px}.colorControls{grid-template-columns:56px minmax(0,1fr);gap:9px}#customColor{width:56px}}
 button{border:0;border-radius:10px;padding:13px 16px;font:inherit;font-weight:700;cursor:pointer}
-.primary{width:100%;margin-top:22px;background:#36c879;color:#092315}.exit{width:100%;margin-top:12px;background:#354252;color:#fff}
-#status{min-height:1.5em;margin:14px 0;color:#b7c6d5}.ok{color:#62e69b!important}.bad{color:#ff8989!important}
-.note{font-size:.85rem;color:#9eacba;line-height:1.45;margin-top:20px}
+.primary{width:100%;margin-top:26px;background:#36c879;color:#092315}.exit{width:100%;margin-top:16px;background:#354252;color:#fff}
+#status{min-height:1.5em;margin:16px 0;color:#b7c6d5;text-align:center}.ok{color:#62e69b!important}.bad{color:#ff8989!important}
 </style></head><body>
-<h1>Billboard Setup</h1><p class="sub">Connected to your billboard. Changes apply immediately.</p>
+<h1>Billboard Setup</h1>
 <form id="settings">
-<label for="message">Message</label><input id="message" name="message" maxlength="512" required>
+<label for="message">Message</label><textarea id="message" name="message" rows="4" maxlength="512" required></textarea>
 <label for="color">Color</label><select id="color" name="color"><option>RAINBOW</option><option>RANDOM</option><option>REDS</option><option>GREENS</option><option>BLUES</option><option value="CUSTOM">Custom color…</option></select>
 <div id="customWrap" hidden>
 <label for="customColor">Custom color</label>
@@ -42,8 +47,7 @@ button{border:0;border-radius:10px;padding:13px 16px;font:inherit;font-weight:70
 <button class="primary" type="submit">Apply changes</button>
 </form>
 <div id="status" role="status" aria-live="polite">Loading current settings…</div>
-<button class="exit" id="exit">Exit configuration mode</button>
-<p class="note">Applying saves your settings to the device. You can make several adjustments before exiting. The billboard keeps scrolling while you configure it.</p>
+<button class="exit" id="exit">Exit and disconnect</button>
 <script>
 const $=id=>document.getElementById(id), form=$('settings'), status=$('status');
 function message(text,kind=''){status.textContent=text;status.className=kind;}

@@ -39,7 +39,7 @@ void MatrixDisplay::setBrightnessFromSetting(uint8_t setting) {
             MATRIX_BRIGHTNESS_MINIMUM,
             MATRIX_BRIGHTNESS_LIMIT));
     
-    Serial.printf("Hardware brightness: %d\n", hardwareBrightness); Serial.println("___");        
+    Serial.printf("Hardware brightness: %d\n", hardwareBrightness); Serial.println("___");
     matrix_.setBrightness(hardwareBrightness);
 }
 
@@ -63,7 +63,7 @@ void MatrixDisplay::drawCanvas() {
     if (configurationIndicator_) {
         // I modified this to draw on the canvas instead of the matrix
         uint8_t greenValue = 60;
-        if(matrix_.getBrightness() < 13) greenValue = 80;
+        if(matrix_.getBrightness() < 13) greenValue = 124;
         canvas_.drawRect(0,0,MATRIX_WIDTH, MATRIX_HEIGHT, matrix_.Color(0, greenValue, 0));
     }
     
