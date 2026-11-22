@@ -141,7 +141,7 @@ void WebConfigServer::handleApply() {
     }      
     if (!parseIntegerArg("speed", 1, 10, speed) ||
         !parseIntegerArg("brightness", SETTINGS_BRIGHTNESS_MINIMUM, SETTINGS_BRIGHTNESS_LIMIT, brightness) ||
-        !parseIntegerArg("fontId", 1, 4, fontId)) {
+        !parseIntegerArg("fontId", 1, SETTINGS_TOTAL_FONT_OPTIONS, fontId)) {
         sendJson(400, "{\"message\":\"Speed, brightness, or font selection is invalid.\"}");
         return;
     }

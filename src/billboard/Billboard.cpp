@@ -2,9 +2,20 @@
 #include "../../include/AppConfig.h"
 
 #include "../fonts/PicopixelLex.h"
-#include "../fonts/lexdigital_75pt7b.h"
-#include "../fonts/Org_01.h"
+#include "../fonts/lexdigital_6pT.h"
 #include "../fonts/lexdigital_76pt7b.h"
+#include "../fonts/Org_01_mod.h"
+#include "../fonts/FixedBold_8px.h"
+#include "../fonts/FixedV01_8px.h"
+#include "../fonts/FixedV03_8px.h"
+#include "../fonts/Kharon4aBold_5px.h"
+#include "../fonts/Kharon4aV01_5px.h"
+#include "../fonts/SwfitSlmFw_7px.h"
+#include "../fonts/SwfitSlmFw_8px.h"
+#include "../fonts/SwfitV01_7px.h"
+#include "../fonts/SwfitV01_8px.h"
+#include "../fonts/SwfitV02_7px.h"
+#include "../fonts/SwfitV02_8px.h"
 
 Billboard::Billboard(MatrixDisplay& display, BillboardModel& model) : display_(display), model_(model) {
 }
@@ -69,12 +80,12 @@ void Billboard::selectFonts() {
 
     switch (model_.fontId) {
         case 1:
-            selectedFont = &lexdigital_75pt7b;
+            selectedFont = &lexdigital_6pT;
             textY_ = 6;
             break;
 
         case 2:
-            selectedFont = &Org_01;
+            selectedFont = &Org_01_mod;
             textY_ = 5;
             break;
 

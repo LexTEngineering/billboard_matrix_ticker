@@ -14,3 +14,5 @@ struct BillboardModel {
     void setDefaults();
     void sanitize();
 };
+
+// Font test glyph string:  !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~

@@ -43,7 +43,25 @@ button{border:0;border-radius:10px;padding:14px 16px;font:inherit;font-weight:70
                         </div>
                           <label for="speed">Scroll speed</label><div class="rangeRow"><input id="speed" name="speed" type="range" min="1" max="10"><output id="speedValue"></output></div>
                             <label for="brightness">Brightness</label><div class="rangeRow"><input id="brightness" name="brightness" type="range" min="0" max="100"><output id="brightnessValue"></output></div>
-                              <label for="fontId">Font</label><select id="fontId" name="fontId"><option value="1">1 — Lex Digital</option><option value="2">2 — Org 01</option><option value="3">3 — Lex Digital (alternate)</option><option value="4">4 — Picopixel</option></select>
+                              <label for="fontId">Font</label>
+                                <select id="fontId" name="fontId">
+                                  <option value="1">1 - PicopixelLex.h</option>
+                                  <option value="2">2 - lexdigital_6pT.h</option>
+                                  <option value="3">3 - lexdigital_76pt7b.h</option>
+                                  <option value="4">4 - Org_01_mod.h</option>
+                                  <option value="5">5 - FixedBold_8px.h</option>
+                                  <option value="6">6 - FixedV01_8px.h</option>
+                                  <option value="7">7 - FixedV03_8px.h</option>
+                                  <option value="8">8 - Kharon4aBold_5px.h</option>
+                                  <option value="9">9 - Kharon4aV01_5px.h</option>
+                                  <option value="10">10 - SwfitSlmFw_7px.h</option>
+                                  <option value="11">11 - SwfitSlmFw_8px.h</option>
+                                  <option value="12">12 - SwfitV01_7px.h</option>
+                                  <option value="13">13 - SwfitV01_8px.h</option>
+                                  <option value="14">14 - SwfitV02_7px.h</option>
+                                  <option value="15">15 - SwfitV02_8px.h</option>    
+                                </select>
+                                      
                                 <button class="primary" type="submit">Apply changes</button>
                                   </form>
                                     <div id="status" role="status" aria-live="polite">Loading current settings…</div>

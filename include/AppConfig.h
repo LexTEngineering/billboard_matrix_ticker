@@ -29,11 +29,13 @@
 // Hardware brightness is deliberately capped below the NeoPixel maximum.
 // User settings remain a 0-100 percentage; MatrixDisplay maps that percentage
 // to this hardware range.
-#define MATRIX_BRIGHTNESS_LIMIT   84
+#define MATRIX_BRIGHTNESS_LIMIT   75 // I was using 84 as the max, but 75 should keep us < 200mA when running the billboard.
 #define MATRIX_BRIGHTNESS_MINIMUM 4
 
 #define SETTINGS_BRIGHTNESS_LIMIT   100
 #define SETTINGS_BRIGHTNESS_MINIMUM 0
+
+#define SETTINGS_TOTAL_FONT_OPTIONS 15 // the total number of fonts the user can select from... starting at 15 and will pare it down. 
 
 // Future option: wire the Adafruit Charger BFF monitor output to a suitable
 // ESP32-S3 ADC GPIO and implement monitoring before changing this to 1.
