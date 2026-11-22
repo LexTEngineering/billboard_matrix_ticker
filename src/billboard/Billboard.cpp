@@ -3,7 +3,8 @@
 
 #include "../fonts/PicopixelLex.h"
 #include "../fonts/lexdigital_6pT.h"
-#include "../fonts/lexdigital_76pt7b.h"
+#include "../fonts/TeachersPet_7px.h"
+//#include "../fonts/lexdigital_76pt7b.h"
 #include "../fonts/Org_01_mod.h"
 #include "../fonts/FixedBold_8px.h"
 #include "../fonts/FixedV01_8px.h"
@@ -16,6 +17,7 @@
 #include "../fonts/SwfitV01_8px.h"
 #include "../fonts/SwfitV02_7px.h"
 #include "../fonts/SwfitV02_8px.h"
+#include "../fonts/TeachersPetBold_7px.h"
 
 Billboard::Billboard(MatrixDisplay& display, BillboardModel& model) : display_(display), model_(model) {
 }
@@ -79,25 +81,91 @@ void Billboard::selectFonts() {
     const GFXfont* selectedFont = &PicopixelLex;
 
     switch (model_.fontId) {
-        case 1:
-            selectedFont = &lexdigital_6pT;
-            textY_ = 6;
-            break;
+        
+      case 1:
+        selectedFont = &PicopixelLex;
+        textY_ = 5;
+				break;
 
-        case 2:
-            selectedFont = &Org_01_mod;
-            textY_ = 5;
-            break;
+      case 2:
+        selectedFont = &lexdigital_6pT;
+        textY_ = 6;
+				break;
 
-        case 3:
-            selectedFont = &lexdigital_76pt7b;
-            textY_ = 7;
+      case 3:
+        selectedFont = &TeachersPet_7px;
+        textY_ = 7;
+				break;
+
+      case 4:
+        selectedFont = &Org_01_mod;
+        textY_ = 5;
+				break;
+
+      case 5:
+				selectedFont = &FixedBold_8px;
+        textY_ = 7;
+				break;
+				
+      case 6:
+				selectedFont = &FixedV01_8px;
+        textY_ = 7;
+				break;
+				
+      case 7:
+				selectedFont = &FixedV03_8px;
+        textY_ = 7;
+				break;
+				
+      case 8:
+				selectedFont = &Kharon4aBold_5px;
+        textY_ = 7;
+				break;
+				
+      case 9:
+				selectedFont = &Kharon4aV01_5px;
+        textY_ = 7;
+				break;
+				
+      case 10:
+				selectedFont = &SwfitSlmFw_7px;
+        textY_ = 7;
+				break;
+				
+      case 11:
+				selectedFont = &SwfitSlmFw_8px;
+        textY_ = 7;
+				break;
+				
+      case 12:
+				selectedFont = &SwfitV01_7px;
+        textY_ = 7;
+				break;
+				
+      case 13:
+				selectedFont = &SwfitV01_8px;
+        textY_ = 7;
+				break;
+				
+      case 14:
+				selectedFont = &SwfitV02_7px;
+        textY_ = 7;
+				break;
+				
+      case 15:
+				selectedFont = &SwfitV02_8px;
+        textY_ = 7;
+				break;
+      
+      case 16:
+        selectedFont = &TeachersPetBold_7px;
+        textY_ = 7;
+				break;
+			
+      default:
+          selectedFont = &PicopixelLex;
+          textY_ = 5;
           break;
-        case 4:
-        default:
-            selectedFont = &PicopixelLex;
-            textY_ = 5;
-            break;
     }
 
     display_.matrix().setFont(selectedFont);

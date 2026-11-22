@@ -47,7 +47,7 @@ button{border:0;border-radius:10px;padding:14px 16px;font:inherit;font-weight:70
                                 <select id="fontId" name="fontId">
                                   <option value="1">1 - PicopixelLex.h</option>
                                   <option value="2">2 - lexdigital_6pT.h</option>
-                                  <option value="3">3 - lexdigital_76pt7b.h</option>
+                                  <option value="3">3 - TeachersPet_7px.h</option>
                                   <option value="4">4 - Org_01_mod.h</option>
                                   <option value="5">5 - FixedBold_8px.h</option>
                                   <option value="6">6 - FixedV01_8px.h</option>
@@ -60,6 +60,7 @@ button{border:0;border-radius:10px;padding:14px 16px;font:inherit;font-weight:70
                                   <option value="13">13 - SwfitV01_8px.h</option>
                                   <option value="14">14 - SwfitV02_7px.h</option>
                                   <option value="15">15 - SwfitV02_8px.h</option>    
+                                  <option value="16">16 - TeachersPet_7px.h</option>
                                 </select>
                                       
                                 <button class="primary" type="submit">Apply changes</button>
