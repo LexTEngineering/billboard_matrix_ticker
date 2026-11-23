@@ -12,6 +12,7 @@ public:
     void setBrightness(uint8_t brightness);
     void setBrightnessFromSetting(uint8_t setting);
     void setConfigurationIndicator(bool enabled);
+    void setThermalProtection(bool enabled, uint32_t now);
     void clear();
     void show();
     void drawCanvas();
@@ -23,4 +24,6 @@ private:
     Adafruit_NeoMatrix matrix_;
     GFXcanvas16 canvas_;
     bool configurationIndicator_ = false;
+    bool thermalProtection_ = false;
+    uint32_t thermalIndicatorStartedAt_ = 0;
 };

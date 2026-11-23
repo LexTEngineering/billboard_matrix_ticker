@@ -23,6 +23,7 @@ void App::begin() {
     display_.begin(0);
     display_.setBrightnessFromSetting(model_.brightness);
 
+    thermalRunaway_.begin(millis());
     billboard_.begin();
 
     pinMode(BOOT_BUTTON_PIN, INPUT_PULLUP);
@@ -54,8 +55,39 @@ void App::update() {
     display_.setConfigurationIndicator(webConfigServer_.isActive());
     
     
+    updateThermalProtection(now);
     printChipTemperature(now);
     printMemoryStats(now);
+}
+
+void App::updateThermalProtection(uint32_t now) {
+    const ThermalRunaway::State state = thermalRunaway_.update(now);
+
+    if (state != lastThermalState_) {
+        switch (state) {
+            case ThermalRunaway::State::NORMAL:
+                Serial.printf("[THERMAL] Normal: %.1f C / %.1f F. Restoring display.\n",
+                              thermalRunaway_.temperatureC(),
+                              thermalRunaway_.temperatureF());
+                display_.setThermalProtection(false, now);
+                display_.setBrightnessFromSetting(model_.brightness);
+                break;
+
+            case ThermalRunaway::State::WARNING:
+                Serial.printf("[THERMAL] Warning: %.1f C / %.1f F.\n",
+                              thermalRunaway_.temperatureC(),
+                              thermalRunaway_.temperatureF());
+                break;
+
+            case ThermalRunaway::State::PROTECTION:
+                Serial.printf("[THERMAL] PROTECTION: %.1f C / %.1f F. Reducing display activity.\n",
+                              thermalRunaway_.temperatureC(),
+                              thermalRunaway_.temperatureF());
+                display_.setThermalProtection(true, now);
+                break;
+        }
+        lastThermalState_ = state;
+    }
 }
 
 void App::printChipTemperature(uint32_t now) {

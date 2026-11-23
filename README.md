@@ -88,6 +88,7 @@ them together.
 | `Billboard` | Selects fonts, calculates text width, scrolls, chooses colors, and renders frames |
 | `DeviceConfigSession` | Owns SoftAP lifecycle, browser heartbeat timeout, disconnect grace period, and delayed exit |
 | `WebConfigServer` | Owns HTTP routes and browser-based settings UI; validates and applies settings |
+| `ThermalRunaway` | Samples the ESP32 internal temperature estimate and manages normal, warning, and protection states |
 
 `Billboard` receives references to the `MatrixDisplay` and `BillboardModel`
 objects owned by `App`. It therefore operates on the same live model and display
@@ -128,7 +129,7 @@ Current defaults are defined in `include/AppConfig.h`:
 | Color | `RAINBOW` | `RAINBOW`, `RANDOM`, `REDS`, `GREENS`, `BLUES`, or `#RRGGBB` |
 | Speed | 9 | 1–10 |
 | Brightness | 20 | 0–100 percentage |
-| Font ID | 3 | 1–4 accepted by `BillboardModel::sanitize()` |
+| Font ID | 1 | 1–16 accepted by `BillboardModel::sanitize()` |
 
 The original text settings files are retained under
 `reference_original_settings/` as reference material; the current application
@@ -136,18 +137,11 @@ reads its defaults from `AppConfig.h`, not from those text files.
 
 ### Fonts
 
-`BillboardModel::sanitize()` accepts font IDs 1–4, and the browser settings page
-exposes all four choices:
-
-| Font ID | Font |
-|---:|---|
-| 1 | `lexdigital_75pt7b` |
-| 2 | `Org_01` |
-| 3 | `lexdigital_76pt7b` |
-| 4 | `PicopixelLex` |
-
-Font baselines and legibility still need physical testing and may be refined as a
-view-layer task.
+The current build exposes 16 font IDs. The selection mapping and included
+headers are defined in `src/billboard/Billboard.cpp`; the browser dropdown is
+in `src/network/web_config_page.h`. This list is still under evaluation and is
+expected to be trimmed after physical legibility testing. Font baselines,
+spacing, and glyph coverage should be checked on the 8×8 matrix.
 
 ## Color behavior
 
@@ -180,8 +174,9 @@ The sketch starts Serial at 115200 baud in `setup()`.
 The current source emits:
 - `BILLBOARD_VERSION` from `App::begin()`.
 - `Pref Msg` from `SettingsPrefStorage::load()` when Preferences loading succeeds.
-- `Chip Temperature` from `App::printChipTemperature()` at the configured
-  temperature polling interval.
+- `Chip Temperature` from `App::printChipTemperature()` at the diagnostic interval.
+- `[THERMAL]` state transitions from `ThermalRunaway`.
+- `[MEMORY]` free heap, largest free block, and loop-task stack high-water mark.
 
 There are not currently Serial messages in every class method. In particular,
 `Billboard::begin()` and most display/storage methods do not print diagnostics.
@@ -255,13 +250,44 @@ configured hardware range (`MATRIX_BRIGHTNESS_MINIMUM` 2 through
 Preferences values in the same units and prevents repeated sanitization from
 remapping an already-converted value.
 
+## Thermal protection — first implementation
+
+`ThermalRunaway` is a small application service that samples the ESP32-S3
+internal temperature estimate every `THERMAL_SAMPLE_INTERVAL_MS` (currently
+2 seconds). It reports three states:
+
+| State | Initial threshold | Behavior |
+|---|---:|---|
+| Normal | Below 75 °C | Normal billboard rendering and user brightness |
+| Warning | 75 °C | Serial warning; normal display behavior continues |
+| Protection | 80 °C | Matrix output is suppressed except for a brief, dim-red 2×2 center indicator every 4 seconds; hardware brightness is capped at 8 |
+
+Protection uses hysteresis: it remains active until the internal reading falls
+to or below `THERMAL_RECOVERY_TEMP_C` (currently 70 °C). The display then
+returns to the user's configured brightness and normal billboard rendering.
+Thresholds, sampling interval, indicator cadence, and protection brightness
+are defined in `include/AppConfig.h`.
+
+**Important limitations:** this is an initial firmware response, not a
+certified thermal safety system or a true hardware shutdown. The ESP32 internal
+sensor estimates MCU silicon temperature; it does not measure the LED matrix,
+battery, or power circuitry, and it is not calibrated as a board-temperature
+sensor. The initial 75/80/70 °C values are provisional engineering starting
+points, not guaranteed safe limits. Validate them with repeatable physical
+tests and independent temperature measurements near the suspected hot
+components. This software cannot protect against a failed sensor, a disconnected
+battery, or a hardware fault that prevents the MCU from running.
+
+The ordinary `Chip Temperature` diagnostic remains at its existing 10-second
+interval; thermal state sampling is independent and more frequent.
+
 ## Future work intentionally not implemented
 
 - Optional battery monitoring.
 - Per-device SoftAP credentials and a secure provisioning/onboarding flow before product release.
 - More complete browser/AP session testing on hardware, including phone sleep,
   Wi-Fi roaming, and repeated apply/exit cycles.
-- Enclosure thermal characterization and, if needed, temperature monitoring.
+- Enclosure thermal characterization and validation/refinement of the initial software thermal-protection thresholds.
 
 `USE_BATTERY_V_MONITORING` is currently `0`. The earlier proposed charger-board
 monitor output and its voltage scaling must be verified against the actual

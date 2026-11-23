@@ -1,6 +1,6 @@
 #pragma once
 
-#define BILLBOARD_VERSION        "0.2.8" // VERSION
+#define BILLBOARD_VERSION        "0.2.9" // VERSION
 
 // Waveshare ESP32-S3-Matrix hardware configuration.
 #define MATRIX_WIDTH             8
@@ -19,6 +19,20 @@
 #define AP_HEARTBEAT_TIMEOUT_MS 				60000UL
 #define AP_SESSION_POLL_INTERVAL_MS 		100UL
 #define APP_GETTEEMP_POLL_INTERVAL_MS 	10000UL
+
+// Initial thermal-protection tuning values. These are provisional software
+// thresholds for the ESP32 internal sensor, not certified board/battery limits.
+#define THERMAL_SAMPLE_INTERVAL_MS       2000UL
+// #define THERMAL_WARNING_TEMP_C           75.0f // 158.0Fº
+// #define THERMAL_PROTECTION_TEMP_C        80.0f // 176.0Fº
+// #define THERMAL_RECOVERY_TEMP_C          70.0f // 158.0Fº
+#define THERMAL_WARNING_TEMP_C           65.0f  // 149.0Fº
+#define THERMAL_PROTECTION_TEMP_C        70.0f  // 158.0Fº
+#define THERMAL_RECOVERY_TEMP_C          55.0f  // 131.0Fº
+
+#define THERMAL_PROTECTION_BRIGHTNESS    60
+#define THERMAL_INDICATOR_PERIOD_MS      2000UL
+#define THERMAL_INDICATOR_ON_TIME_MS     250UL
 #define AP_DISCONNECT_GRACE_MS  				15000UL
 #define AP_EXIT_DELAY_MS        				900UL
 

@@ -22,7 +22,9 @@ void MatrixDisplay::begin(uint8_t brightness) {
 }
 
 void MatrixDisplay::setBrightness(uint8_t brightness) {
-    matrix_.setBrightness(brightness);
+    matrix_.setBrightness(thermalProtection_
+        ? THERMAL_PROTECTION_BRIGHTNESS
+        : brightness);
 }
 
 void MatrixDisplay::setBrightnessFromSetting(uint8_t setting) {
@@ -40,11 +42,25 @@ void MatrixDisplay::setBrightnessFromSetting(uint8_t setting) {
             MATRIX_BRIGHTNESS_LIMIT));
     
     Serial.printf("Hardware brightness: %d\n", hardwareBrightness); Serial.println("___");
-    matrix_.setBrightness(hardwareBrightness);
+    setBrightness(hardwareBrightness);
 }
 
 void MatrixDisplay::setConfigurationIndicator(bool enabled) {
     configurationIndicator_ = enabled;
+}
+
+void MatrixDisplay::setThermalProtection(bool enabled, uint32_t now) {
+    if (thermalProtection_ == enabled) {
+        return;
+    }
+
+    thermalProtection_ = enabled;
+    if (enabled) {
+        thermalIndicatorStartedAt_ = now;
+        matrix_.setBrightness(THERMAL_PROTECTION_BRIGHTNESS);
+    } else {
+        // App reapplies the user's selected brightness after protection clears.
+    }
 }
 
 void MatrixDisplay::clear() {
@@ -57,6 +73,28 @@ void MatrixDisplay::show() {
 }
 
 void MatrixDisplay::drawCanvas() {
+
+    if (thermalProtection_) {
+        matrix_.clear();
+
+        const uint32_t phase = static_cast<uint32_t>(
+            millis() - thermalIndicatorStartedAt_) % THERMAL_INDICATOR_PERIOD_MS;
+        
+        if (phase < THERMAL_INDICATOR_ON_TIME_MS) {
+            
+            canvas_.fillScreen(0x0000);
+            const uint16_t dimRed = matrix_.Color(60, 0, 0);
+            canvas_.drawPixel(3, 3, dimRed);
+            canvas_.drawPixel(4, 3, dimRed);
+            canvas_.drawPixel(3, 4, dimRed);
+            canvas_.drawPixel(4, 4, dimRed);
+            matrix_.drawRGBBitmap( 0, 0, canvas_.getBuffer(), MATRIX_WIDTH, MATRIX_HEIGHT);
+        }
+
+        matrix_.show();
+        return;
+    }
+
     
     // A green perimeter communicates AP/configuration mode without stopping
     // the scrolling message beneath it.

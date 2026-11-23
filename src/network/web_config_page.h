@@ -63,7 +63,7 @@ button{border:0;border-radius:10px;padding:14px 16px;font:inherit;font-weight:70
                                   <option value="13">13 - SwfitV01_8px.h</option>
                                   <option value="14">14 - SwfitV02_7px.h</option>
                                   <option value="15">15 - SwfitV02_8px.h</option>    
-                                  <option value="16">16 - TeachersPet_7px.h</option>
+                                  <option value="16">16 - TeachersPetBold_7px.h</option>
                                 </select>
                                       
                                 <button class="primary" type="submit">Apply changes</button>
