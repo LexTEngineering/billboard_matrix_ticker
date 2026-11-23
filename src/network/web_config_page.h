@@ -74,6 +74,13 @@ button{border:0;border-radius:10px;padding:14px 16px;font:inherit;font-weight:70
                                         <script>
                                           const $=id=>document.getElementById(id), form=$('settings'), status=$('status');
 function message(text,kind=''){status.textContent=text;status.className=kind;}
+function showDisconnectState(text,kind='ok'){
+  const exitButton=$('exit');
+  $('pageContent').classList.add('exitAccepted');
+  exitButton.classList.add('exitAccepted');
+  exitButton.disabled=true;
+  message(text,kind);
+}
 const isHexColor=value=>/^#[0-9a-fA-F]{6}$/.test(value);
 function setCustomColor(value){
   const normalized=value.toUpperCase();
@@ -137,9 +144,7 @@ $('exit').addEventListener('click',async()=>{
   try{
     const r=await fetch('/api/exit',{method:'POST',signal:controller.signal});
     if(!r.ok)throw Error('HTTP '+r.status);
-    message('Exit accepted. You can close this page now.','ok');
-    $('pageContent').classList.add('exitAccepted');
-    exitButton.classList.add('exitAccepted');
+    showDisconnectState('Exit accepted. You can close this page now.','ok');
   }catch(e){
     const detail=e.name==='AbortError'?'Request timed out.':e.message;
     message('Could not request exit: '+detail+' You can try again.','bad');
@@ -149,7 +154,19 @@ $('exit').addEventListener('click',async()=>{
     clearTimeout(timeoutId);
   }
 });
-const heartbeat=setInterval(async()=>{try{await fetch('/api/heartbeat',{cache:'no-store'});}catch(e){clearInterval(heartbeat);message('Connection lost. The billboard will leave setup mode automatically.','bad');}},10000);
+const heartbeat=setInterval(async()=>{
+  try{
+    const r=await fetch('/api/heartbeat',{cache:'no-store'});
+    if(!r.ok)throw Error('HTTP '+r.status);
+  }catch(e){
+    clearInterval(heartbeat);
+    showDisconnectState('Connection lost. The billboard will leave setup mode automatically.','bad');
+  }
+},10000);
+window.addEventListener('offline',()=>{
+  clearInterval(heartbeat);
+  showDisconnectState('Connection lost. The billboard will leave setup mode automatically.','bad');
+});
 loadSettings();
 </script></body></html>
   )HTML";

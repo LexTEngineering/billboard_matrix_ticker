@@ -1,6 +1,6 @@
 #pragma once
 
-#define BILLBOARD_VERSION        "0.2.9" // VERSION
+#define BILLBOARD_VERSION        "0.3.0" // VERSION
 
 // Waveshare ESP32-S3-Matrix hardware configuration.
 #define MATRIX_WIDTH             8
@@ -23,18 +23,18 @@
 // Initial thermal-protection tuning values. These are provisional software
 // thresholds for the ESP32 internal sensor, not certified board/battery limits.
 #define THERMAL_SAMPLE_INTERVAL_MS       2000UL
-// #define THERMAL_WARNING_TEMP_C           75.0f // 158.0Fº
-// #define THERMAL_PROTECTION_TEMP_C        80.0f // 176.0Fº
-// #define THERMAL_RECOVERY_TEMP_C          70.0f // 158.0Fº
-#define THERMAL_WARNING_TEMP_C           65.0f  // 149.0Fº
-#define THERMAL_PROTECTION_TEMP_C        70.0f  // 158.0Fº
-#define THERMAL_RECOVERY_TEMP_C          55.0f  // 131.0Fº
+#define THERMAL_WARNING_TEMP_C           75.0f // 158.0Fº
+#define THERMAL_PROTECTION_TEMP_C        80.0f // 176.0Fº
+#define THERMAL_RECOVERY_TEMP_C          70.0f // 158.0Fº
+// #define THERMAL_WARNING_TEMP_C           65.0f  // 149.0Fº
+// #define THERMAL_PROTECTION_TEMP_C        70.0f  // 158.0Fº
+// #define THERMAL_RECOVERY_TEMP_C          55.0f  // 131.0Fº
 
 #define THERMAL_PROTECTION_BRIGHTNESS    60
 #define THERMAL_INDICATOR_PERIOD_MS      2000UL
 #define THERMAL_INDICATOR_ON_TIME_MS     250UL
-#define AP_DISCONNECT_GRACE_MS  				15000UL
-#define AP_EXIT_DELAY_MS        				900UL
+#define AP_DISCONNECT_GRACE_MS  				 15000UL
+#define AP_EXIT_DELAY_MS        				 900UL
 
 // Retained from the original billboard's orientation.
 // Change to 0, 1, 2, or 3 if the physical scrolling direction needs adjustment.
