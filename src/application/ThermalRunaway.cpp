@@ -8,8 +8,8 @@ void ThermalRunaway::begin(uint32_t now) {
 }
 
 ThermalRunaway::State ThermalRunaway::update(uint32_t now) {
-    if (hasSample_ &&
-        static_cast<uint32_t>(now - lastSampleAt_) < THERMAL_SAMPLE_INTERVAL_MS) {
+    
+    if (hasSample_ && static_cast<uint32_t>(now - lastSampleAt_) < THERMAL_SAMPLE_INTERVAL_MS) {
         return state_;
     }
 
@@ -18,6 +18,7 @@ ThermalRunaway::State ThermalRunaway::update(uint32_t now) {
     hasSample_ = true;
 
     switch (state_) {
+        
         case State::NORMAL:
             if (temperatureC_ >= THERMAL_PROTECTION_TEMP_C) {
                 state_ = State::PROTECTION;

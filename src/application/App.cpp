@@ -24,9 +24,11 @@ void App::begin() {
     display_.setBrightnessFromSetting(model_.brightness);
 
     thermalRunaway_.begin(millis());
+
     billboard_.begin();
 
     pinMode(BOOT_BUTTON_PIN, INPUT_PULLUP);
+
     DeviceConfigSessionConfig sessionConfig;
     sessionConfig.ssid = AP_SSID;
     sessionConfig.password = AP_PASSWORD;
@@ -36,7 +38,9 @@ void App::begin() {
     sessionConfig.heartbeatTimeoutMs = AP_HEARTBEAT_TIMEOUT_MS;
     sessionConfig.disconnectGraceMs = AP_DISCONNECT_GRACE_MS;
     sessionConfig.exitDelayMs = AP_EXIT_DELAY_MS;
+
     configSession_.begin(sessionConfig);
+
     webConfigServer_.begin();
 }
 
@@ -50,21 +54,24 @@ void App::update() {
 
     webConfigServer_.update(now);
 
-    // The indicator follows the server's real active state, including an
-    // automatic timeout or browser-requested exit.
-    display_.setConfigurationIndicator(webConfigServer_.isActive());
-    
+    display_.setConfigurationIndicator(webConfigServer_.isActive()); // Indicator follows the server's real active state, including an automatic timeout or browser-requested exit.
     
     updateThermalProtection(now);
+
     printChipTemperature(now);
+
     printMemoryStats(now);
+    
 }
 
 void App::updateThermalProtection(uint32_t now) {
+    
     const ThermalRunaway::State state = thermalRunaway_.update(now);
 
     if (state != lastThermalState_) {
+    
         switch (state) {
+    
             case ThermalRunaway::State::NORMAL:
                 Serial.printf("[THERMAL] Normal: %.1f C / %.1f F. Restoring display.\n",
                               thermalRunaway_.temperatureC(),
@@ -170,5 +177,4 @@ void App::updateBootButton(uint32_t now) {
         }
     }
 }
-
 
