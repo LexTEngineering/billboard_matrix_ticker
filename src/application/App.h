@@ -15,6 +15,7 @@ public:
 
 private:
     void printChipTemperature(uint32_t now);
+    void printMemoryStats(uint32_t now);
     void updateBootButton(uint32_t now);
 
     BillboardModel model_;

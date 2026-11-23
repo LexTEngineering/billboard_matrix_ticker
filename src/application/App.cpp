@@ -2,6 +2,9 @@
 #include "../../include/AppConfig.h"
 
 #include <esp_system.h>
+#include <esp_heap_caps.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
 
 void App::begin() {
     
@@ -52,6 +55,7 @@ void App::update() {
     
     
     printChipTemperature(now);
+    printMemoryStats(now);
 }
 
 void App::printChipTemperature(uint32_t now) {
@@ -67,6 +71,32 @@ void App::printChipTemperature(uint32_t now) {
   float tempC = temperatureRead();
   float tempF = (tempC * 1.8f) + 32.0f;
   Serial.printf("Chip Temperature: %.2f °F\n", tempF);
+}
+
+
+void App::printMemoryStats(uint32_t now) {
+
+    static uint32_t lastMemoryCheckAt_ = now;
+
+    if (static_cast<uint32_t>(now - lastMemoryCheckAt_) < APP_GETTEEMP_POLL_INTERVAL_MS) {
+        return;
+    }
+
+    lastMemoryCheckAt_ = now;
+
+    const size_t freeHeapBytes = heap_caps_get_free_size(MALLOC_CAP_8BIT);
+    const size_t largestFreeBlockBytes = heap_caps_get_largest_free_block(MALLOC_CAP_8BIT);
+
+    // ESP-IDF's FreeRTOS port reports this high-water mark in bytes.
+    // It is the minimum unused stack space observed since this task started.
+    const UBaseType_t stackHighWaterBytes = uxTaskGetStackHighWaterMark(nullptr);
+
+    Serial.printf(
+        "[MEMORY] Free heap: %u B | Largest free block: %u B | Loop task stack min-free: %u B\n",
+        static_cast<unsigned>(freeHeapBytes),
+        static_cast<unsigned>(largestFreeBlockBytes),
+        static_cast<unsigned>(stackHighWaterBytes)
+    );
 }
 
 void App::updateBootButton(uint32_t now) {

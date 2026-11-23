@@ -10,6 +10,8 @@ static const char WEB_CONFIG_PAGE[] PROGMEM = R"HTML(
             <style>
               :root{color-scheme:dark;font-family:system-ui,sans-serif;background:#13111c;color:#efeff7}
 body{box-sizing:border-box;width:100%;max-width:560px;margin:0 auto;padding:24px 22px 112px}
+#pageContent{transition:opacity .4s ease,filter .4s ease}
+#pageContent.exitAccepted,#exit.exitAccepted{opacity:.5;filter:grayscale(.55);pointer-events:none;user-select:none}
 h1{font-size:1.55rem;margin-bottom:4px}
 label{display:block;font-weight:600;margin:26px 0 12px}
 input,select,textarea{box-sizing:border-box;width:100%;padding:14px;border:1px solid #504c65;border-radius:10px;background:#201d30;color:#efeff7;font:inherit}
@@ -30,6 +32,7 @@ button{border:0;border-radius:10px;padding:14px 16px;font:inherit;font-weight:70
 #status{box-sizing:border-box;min-height:72px;display:flex;align-items:center;justify-content:center;padding:14px 12px;margin:10px 0 0;border:1px solid #728f21;border-radius:14px;color:#9cd116;text-align:center}
 .ok{color:#9cd116!important}.bad{color:#ff8989!important}
 </style></head><body>
+  <div id="pageContent">
   <h1>Billboard Setup</h1>
     <form id="settings">
       <label for="message">Message</label><textarea id="message" name="message" rows="4" maxlength="512" required></textarea>
@@ -65,8 +68,9 @@ button{border:0;border-radius:10px;padding:14px 16px;font:inherit;font-weight:70
                                       
                                 <button class="primary" type="submit">Apply changes</button>
                                   </form>
-                                    <div id="status" role="status" aria-live="polite">Loading current settings…</div>
-                                      <button class="exit" id="exit">Exit and disconnect</button>
+  </div>
+  <div id="status" role="status" aria-live="polite">Loading current settings…</div>
+  <button class="exit" id="exit">Exit and disconnect</button>
                                         <script>
                                           const $=id=>document.getElementById(id), form=$('settings'), status=$('status');
 function message(text,kind=''){status.textContent=text;status.className=kind;}
@@ -134,6 +138,8 @@ $('exit').addEventListener('click',async()=>{
     const r=await fetch('/api/exit',{method:'POST',signal:controller.signal});
     if(!r.ok)throw Error('HTTP '+r.status);
     message('Exit accepted. You can close this page now.','ok');
+    $('pageContent').classList.add('exitAccepted');
+    exitButton.classList.add('exitAccepted');
   }catch(e){
     const detail=e.name==='AbortError'?'Request timed out.':e.message;
     message('Could not request exit: '+detail+' You can try again.','bad');

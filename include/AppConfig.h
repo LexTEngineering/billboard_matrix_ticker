@@ -1,6 +1,6 @@
 #pragma once
 
-#define BILLBOARD_VERSION        "0.2.7" // VERSION
+#define BILLBOARD_VERSION        "0.2.8" // VERSION
 
 // Waveshare ESP32-S3-Matrix hardware configuration.
 #define MATRIX_WIDTH             8
@@ -47,7 +47,7 @@
 #define MAX_MESSAGE_LENGTH       512
 
 // Defaults are taken from the uploaded SD-card settings files.
-#define DEFAULT_MESSAGE          "--- HELLO THE QUICK BROWN FOX JUMPED OVER THE LAZY DOG. --- The quick brown fox jumped over the lazy dog."
+#define DEFAULT_MESSAGE          "Press and hold the boot button to enter setup mode. Then, connect your wifi phone to the BillboardBroach network. Once connected, visit http://192.168.4.1 in the phone browser."
 #define DEFAULT_COLOR            "RAINBOW"
 #define DEFAULT_SPEED            9 // 1-10
 #define DEFAULT_BRIGHTNESS       20 // 0-100 user-facing percentage

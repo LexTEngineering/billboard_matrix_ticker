@@ -3,8 +3,7 @@
 
 #include "../fonts/PicopixelLex.h"
 #include "../fonts/lexdigital_6pT.h"
-#include "../fonts/TeachersPet_7px.h"
-//#include "../fonts/lexdigital_76pt7b.h"
+#include "../fonts/TeachersPet_5px.h"
 #include "../fonts/Org_01_mod.h"
 #include "../fonts/FixedBold_8px.h"
 #include "../fonts/FixedV01_8px.h"
@@ -17,7 +16,7 @@
 #include "../fonts/SwfitV01_8px.h"
 #include "../fonts/SwfitV02_7px.h"
 #include "../fonts/SwfitV02_8px.h"
-#include "../fonts/TeachersPetBold_7px.h"
+#include "../fonts/TeachersPetBold_5px.h"
 
 Billboard::Billboard(MatrixDisplay& display, BillboardModel& model) : display_(display), model_(model) {
 }
@@ -93,7 +92,7 @@ void Billboard::selectFonts() {
 				break;
 
       case 3:
-        selectedFont = &TeachersPet_7px;
+        selectedFont = &TeachersPet_5px;
         textY_ = 7;
 				break;
 
@@ -158,7 +157,7 @@ void Billboard::selectFonts() {
 				break;
       
       case 16:
-        selectedFont = &TeachersPetBold_7px;
+        selectedFont = &TeachersPetBold_5px;
         textY_ = 7;
 				break;
 			
