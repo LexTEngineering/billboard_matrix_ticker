@@ -102,10 +102,16 @@ void MatrixDisplay::drawCanvas() {
         // I modified this to draw on the canvas instead of the matrix
         uint8_t greenValue = 60;
         if(matrix_.getBrightness() < 13) greenValue = 124;
-        // canvas_.drawRect(0,0,MATRIX_WIDTH, MATRIX_HEIGHT, matrix_.Color(0, greenValue, 0));
-        // canvas_.d(0,0,MATRIX_WIDTH, MATRIX_HEIGHT, matrix_.Color(0, greenValue, 0));
-        canvas_.drawFastVLine(0, 0, 8, matrix_.Color(0, greenValue, 0));
-        canvas_.drawFastVLine(7, 0, 8, matrix_.Color(0, greenValue, 0));
+        
+        // canvas_.drawRect(0,0,MATRIX_WIDTH, MATRIX_HEIGHT, matrix_.Color(0, greenValue, 0)); // First try was to draw a box, keep this. 
+        
+        // canvas_.drawFastVLine(0, 0, 8, matrix_.Color(0, greenValue, 0)); // Next try was to draw two vertical lines on the sides, it just hides too much, keep this. 
+        // canvas_.drawFastVLine(7, 0, 8, matrix_.Color(0, greenValue, 0));
+        canvas_.drawPixel(0, 0, matrix_.Color(0, greenValue, 0));
+        canvas_.drawPixel(0, 7, matrix_.Color(0, greenValue, 0));
+        canvas_.drawPixel(7, 0, matrix_.Color(0, greenValue, 0));
+        canvas_.drawPixel(7, 7, matrix_.Color(0, greenValue, 0));
+        
     }
     
     matrix_.drawRGBBitmap( 0, 0, canvas_.getBuffer(), MATRIX_WIDTH, MATRIX_HEIGHT);

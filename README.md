@@ -5,7 +5,7 @@ to the Waveshare ESP32-S3-Matrix (8×8 RGB LED matrix).
 
 This project implements the scrolling display, configurable message appearance,
 ESP32 Preferences/NVS settings, and an initial browser-based configuration
-session over a temporary Wi-Fi SoftAP. Battery monitoring is not implemented.
+session over a temporary Wi-Fi SoftAP. Battery monitoring is not implemented — this is mean as a desktop type billboard display.
 
 ## Hardware
 
