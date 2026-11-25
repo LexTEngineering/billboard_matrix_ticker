@@ -48,22 +48,14 @@ button{border:0;border-radius:10px;padding:14px 16px;font:inherit;font-weight:70
                             <label for="brightness">Brightness</label><div class="rangeRow"><input id="brightness" name="brightness" type="range" min="0" max="100"><output id="brightnessValue"></output></div>
                               <label for="fontId">Font</label>
                                 <select id="fontId" name="fontId">
-                                  <option value="1">1 - PicopixelLex.h</option>
-                                  <option value="2">2 - lexdigital_6pT.h</option>
-                                  <option value="3">3 - TeachersPet_7px.h</option>
-                                  <option value="4">4 - Org_01_mod.h</option>
-                                  <option value="5">5 - FixedBold_8px.h</option>
-                                  <option value="6">6 - FixedV01_8px.h</option>
-                                  <option value="7">7 - FixedV03_8px.h</option>
-                                  <option value="8">8 - Kharon4aBold_5px.h</option>
-                                  <option value="9">9 - Kharon4aV01_5px.h</option>
-                                  <option value="10">10 - SwfitSlmFw_7px.h</option>
-                                  <option value="11">11 - SwfitSlmFw_8px.h</option>
-                                  <option value="12">12 - SwfitV01_7px.h</option>
-                                  <option value="13">13 - SwfitV01_8px.h</option>
-                                  <option value="14">14 - SwfitV02_7px.h</option>
-                                  <option value="15">15 - SwfitV02_8px.h</option>    
-                                  <option value="16">16 - TeachersPetBold_7px.h</option>
+                                  <option value="1">Font 1</option>
+                                  <option value="2">Font 2</option>
+                                  <option value="3">Font 3</option>
+                                  <option value="4">Font 4</option>
+                                  <option value="5">Font 5</option>
+                                  <option value="6">Font 6</option>
+                                  <option value="7">Font 7</option>
+                                  <option value="8">Font 8</option>
                                 </select>
                                       
                                 <label for="matrixRotation">Matrix rotation</label>

@@ -1,6 +1,6 @@
 #pragma once
 
-#define BILLBOARD_VERSION        "0.3.0" // VERSION
+#define BILLBOARD_VERSION        "0.4.1" // VERSION
 
 // Waveshare ESP32-S3-Matrix hardware configuration.
 #define MATRIX_WIDTH             8

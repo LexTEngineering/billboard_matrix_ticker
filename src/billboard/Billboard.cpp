@@ -3,20 +3,12 @@
 
 #include "../fonts/PicopixelLex.h"
 #include "../fonts/lexdigital_6pT.h"
-#include "../fonts/TeachersPet_5px.h"
 #include "../fonts/Org_01_mod.h"
 #include "../fonts/FixedBold_8px.h"
-#include "../fonts/FixedV01_8px.h"
-#include "../fonts/FixedV03_8px.h"
 #include "../fonts/Kharon4aBold_5px.h"
 #include "../fonts/Kharon4aV01_5px.h"
 #include "../fonts/SwfitSlmFw_7px.h"
 #include "../fonts/SwfitSlmFw_8px.h"
-#include "../fonts/SwfitV01_7px.h"
-#include "../fonts/SwfitV01_8px.h"
-#include "../fonts/SwfitV02_7px.h"
-#include "../fonts/SwfitV02_8px.h"
-#include "../fonts/TeachersPetBold_5px.h"
 
 Billboard::Billboard(MatrixDisplay& display, BillboardModel& model) : display_(display), model_(model) {
 }
@@ -78,90 +70,60 @@ void Billboard::update(uint32_t now) {
 
 void Billboard::selectFonts() {
     const GFXfont* selectedFont = &PicopixelLex;
-
+    /*
+    <option value="1">Font 1</option> PicopixelLex
+    <option value="2">Font 2</option> lexdigital_6pT
+    <option value="3">Font 3</option> Org_01_mod
+    <option value="4">Font 4</option> FixedBold_8px
+    <option value="5">Font 5</option> Kharon4aBold_5px
+    <option value="6">Font 6</option> Kharon4aV01_5px
+    <option value="7">Font 7</option> SwfitSlmFw_7px
+    <option value="8">Font 8</option> SwfitSlmFw_8px
+*/
+    
     switch (model_.fontId) {
         
       case 1:
-        selectedFont = &PicopixelLex;
+        selectedFont = &PicopixelLex; // DONE
         textY_ = 5;
 				break;
 
       case 2:
-        selectedFont = &lexdigital_6pT;
+        selectedFont = &lexdigital_6pT; // DONE
         textY_ = 6;
 				break;
 
       case 3:
-        selectedFont = &TeachersPet_5px;
-        textY_ = 7;
-				break;
-
-      case 4:
-        selectedFont = &Org_01_mod;
+        selectedFont = &Org_01_mod; // DONE
         textY_ = 5;
 				break;
 
-      case 5:
-				selectedFont = &FixedBold_8px;
-        textY_ = 7;
-				break;
-				
-      case 6:
-				selectedFont = &FixedV01_8px;
-        textY_ = 7;
-				break;
-				
-      case 7:
-				selectedFont = &FixedV03_8px;
-        textY_ = 7;
-				break;
-				
-      case 8:
-				selectedFont = &Kharon4aBold_5px;
+      case 4:
+				selectedFont = &FixedBold_8px; // DONE
         textY_ = 6;
 				break;
 				
-      case 9:
-				selectedFont = &Kharon4aV01_5px;
-        textY_ = 7;
+      case 5:
+				selectedFont = &Kharon4aBold_5px; // DONE
+        textY_ = 6;
 				break;
 				
-      case 10:
+      case 6:
+				selectedFont = &Kharon4aV01_5px; /// DONE
+        textY_ = 6;
+				break;
+				
+      case 7:
 				selectedFont = &SwfitSlmFw_7px;
-        textY_ = 7;
+        textY_ = 5;
 				break;
 				
-      case 11:
+      case 8:
 				selectedFont = &SwfitSlmFw_8px;
-        textY_ = 7;
+        textY_ = 6;
 				break;
 				
-      case 12:
-				selectedFont = &SwfitV01_7px;
-        textY_ = 7;
-				break;
-				
-      case 13:
-				selectedFont = &SwfitV01_8px;
-        textY_ = 7;
-				break;
-				
-      case 14:
-				selectedFont = &SwfitV02_7px;
-        textY_ = 7;
-				break;
-				
-      case 15:
-				selectedFont = &SwfitV02_8px;
-        textY_ = 7;
-				break;
-      
-      case 16:
-        selectedFont = &TeachersPetBold_5px;
-        textY_ = 7;
-				break;
-			
-      default:
+        default:
           selectedFont = &PicopixelLex;
           textY_ = 5;
           break;
