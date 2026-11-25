@@ -49,7 +49,7 @@
 #define SETTINGS_BRIGHTNESS_LIMIT   100
 #define SETTINGS_BRIGHTNESS_MINIMUM 0
 
-#define SETTINGS_TOTAL_FONT_OPTIONS 16 // the total number of fonts the user can select from... starting at 15 and will pare it down. 
+#define SETTINGS_TOTAL_FONT_OPTIONS 8 // Number of selectable fonts
 
 // Future option: wire the Adafruit Charger BFF monitor output to a suitable
 // ESP32-S3 ADC GPIO and implement monitoring before changing this to 1.
@@ -65,7 +65,7 @@
 #define DEFAULT_COLOR            "RAINBOW"
 #define DEFAULT_SPEED            9 // 1-10
 #define DEFAULT_BRIGHTNESS       20 // 0-100 user-facing percentage
-#define DEFAULT_FONT             1 // 1-4
+#define DEFAULT_FONT             1 // 1-8
 
 #define MIN_H_SATURATION         70
 #define MAX_H_SATURATION         256

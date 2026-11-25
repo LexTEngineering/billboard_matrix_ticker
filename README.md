@@ -132,7 +132,7 @@ Current defaults are defined in `include/AppConfig.h`:
 | Color | `RAINBOW` | `RAINBOW`, `RANDOM`, `REDS`, `GREENS`, `BLUES`, or `#RRGGBB` |
 | Speed | 9 | 1–10 |
 | Brightness | 20 | 0–100 percentage |
-| Font ID | 1 | 1–16 accepted by `BillboardModel::sanitize()` |
+| Font ID | 1 | 1–8 accepted by `BillboardModel::sanitize()` |
 | Matrix rotation | 2 | NeoMatrix values 0–3; UI labels 0–3 map to values 2, 3, 0, 1 |
 
 The original text settings files are retained under
@@ -141,11 +141,23 @@ reads its defaults from `AppConfig.h`, not from those text files.
 
 ### Fonts
 
-The current build exposes 16 font IDs. The selection mapping and included
+The current build exposes eight font IDs. The selection mapping and included
 headers are defined in `src/billboard/Billboard.cpp`; the browser dropdown is
-in `src/network/web_config_page.h`. This list is still under evaluation and is
-expected to be trimmed after physical legibility testing. Font baselines,
-spacing, and glyph coverage should be checked on the 8×8 matrix.
+in `src/network/web_config_page.h`.
+
+| Font ID | Font |
+|---:|---|
+| 1 | `PicopixelLex` |
+| 2 | `lexdigital_6pT` |
+| 3 | `Org_01_mod` |
+| 4 | `FixedBold_8px` |
+| 5 | `Kharon4aBold_5px` |
+| 6 | `Kharon4aV01_5px` |
+| 7 | `SwfitSlmFw_7px` |
+| 8 | `SwfitSlmFw_8px` |
+
+Font baselines, spacing, and glyph coverage should be checked on the 8×8
+matrix.
 
 ## Color behavior
 
