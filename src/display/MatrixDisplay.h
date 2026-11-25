@@ -8,7 +8,7 @@ class MatrixDisplay {
 public:
     MatrixDisplay();
 
-    void begin(uint8_t brightness);
+    void begin(uint8_t brightness, uint8_t rotation);
     void setBrightness(uint8_t brightness);
     void setBrightnessFromSetting(uint8_t setting);
     void setConfigurationIndicator(bool enabled);

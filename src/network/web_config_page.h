@@ -66,6 +66,14 @@ button{border:0;border-radius:10px;padding:14px 16px;font:inherit;font-weight:70
                                   <option value="16">16 - TeachersPetBold_7px.h</option>
                                 </select>
                                       
+                                <label for="matrixRotation">Matrix rotation</label>
+                                <select id="matrixRotation" name="matrixRotation">
+                                  <option value="2">0</option>
+                                  <option value="3">1</option>
+                                  <option value="0">2</option>
+                                  <option value="1">3</option>
+                                </select>
+
                                 <button class="primary" type="submit">Apply changes</button>
                                   </form>
   </div>
@@ -108,7 +116,7 @@ $('customHex').addEventListener('input',()=>{
   if(isHexColor(value))$('customColor').value=value;
 });
 ['speed','brightness'].forEach(id=>$(id).addEventListener('input',()=>$(id+'Value').value=$(id).value));
-async function loadSettings(){try{const r=await fetch('/api/settings',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const s=await r.json();$('message').value=s.message;setColor(s.color);$('speed').value=s.speed;$('brightness').value=s.brightness;$('fontId').value=s.fontId;$('speedValue').value=s.speed;$('brightnessValue').value=s.brightness;message('Current settings loaded.','ok');}catch(e){message('Could not load settings: '+e.message,'bad');}}
+async function loadSettings(){try{const r=await fetch('/api/settings',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const s=await r.json();$('message').value=s.message;setColor(s.color);$('speed').value=s.speed;$('brightness').value=s.brightness;$('fontId').value=s.fontId;$('matrixRotation').value=s.matrixRotation;$('speedValue').value=s.speed;$('brightnessValue').value=s.brightness;message('Current settings loaded.','ok');}catch(e){message('Could not load settings: '+e.message,'bad');}}
 form.addEventListener('submit',async e=>{
   e.preventDefault();
   let color=$('color').value;
@@ -121,7 +129,7 @@ form.addEventListener('submit',async e=>{
     }
     color=color.toUpperCase();
   }
-  const data=new URLSearchParams({message:$('message').value,color,speed:$('speed').value,brightness:$('brightness').value,fontId:$('fontId').value});
+  const data=new URLSearchParams({message:$('message').value,color,speed:$('speed').value,brightness:$('brightness').value,fontId:$('fontId').value,matrixRotation:$('matrixRotation').value});
   message('Applying settings…');
   try{
     const r=await fetch('/api/apply',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:data});

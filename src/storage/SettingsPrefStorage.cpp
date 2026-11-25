@@ -42,6 +42,7 @@ bool SettingsPrefStorage::load(BillboardModel& model) {
     model.speed = preferences_.getUChar("speed", DEFAULT_SPEED);
     model.brightness = preferences_.getUChar("bright", DEFAULT_BRIGHTNESS);
     model.fontId = preferences_.getUChar("font", DEFAULT_FONT);
+    model.matrixRotation = preferences_.getUChar("rotation", DEFAULT_MATRIX_ROTATION);
 
     model.sanitize();
     return true;
@@ -57,10 +58,18 @@ bool SettingsPrefStorage::migrate(
             model.setDefaults();
             return true;
 
-        // Example for a future version 2:
-        // case 1:
-        //     Load version-1 keys here, preserve compatible values,
-        //     populate any new fields with defaults, then return true.
+        case 1:
+            // Version 1 did not include matrix rotation. Preserve all existing
+            // user settings and initialize the new preference to its old
+            // hardcoded orientation.
+            model.message = preferences_.getString("message", DEFAULT_MESSAGE);
+            model.color = preferences_.getString("color", DEFAULT_COLOR);
+            model.speed = preferences_.getUChar("speed", DEFAULT_SPEED);
+            model.brightness = preferences_.getUChar("bright", DEFAULT_BRIGHTNESS);
+            model.fontId = preferences_.getUChar("font", DEFAULT_FONT);
+            model.matrixRotation = DEFAULT_MATRIX_ROTATION;
+            model.sanitize();
+            return true;
 
         default:
             return false;
@@ -81,6 +90,7 @@ bool SettingsPrefStorage::save(const BillboardModel& model) {
     ok &= preferences_.putUChar("speed", cleanSettings.speed) > 0;
     ok &= preferences_.putUChar("bright", cleanSettings.brightness) > 0;
     ok &= preferences_.putUChar("font", cleanSettings.fontId) > 0;
+    ok &= preferences_.putUChar("rotation", cleanSettings.matrixRotation) > 0;
     ok &= preferences_.putUShort("version", SETTINGS_VERSION) > 0;
 
     return ok;

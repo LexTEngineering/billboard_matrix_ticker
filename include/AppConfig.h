@@ -36,9 +36,9 @@
 #define AP_DISCONNECT_GRACE_MS  				 15000UL
 #define AP_EXIT_DELAY_MS        				 900UL
 
-// Retained from the original billboard's orientation.
-// Change to 0, 1, 2, or 3 if the physical scrolling direction needs adjustment.
-#define MATRIX_ROTATION          2
+// Default user-selectable matrix rotation. The setup UI displays labels 0-3;
+// these map to the NeoMatrix rotation values in the dropdown options.
+#define DEFAULT_MATRIX_ROTATION  2
 
 // Hardware brightness is deliberately capped below the NeoPixel maximum.
 // User settings remain a 0-100 percentage; MatrixDisplay maps that percentage
@@ -56,7 +56,7 @@
 #define USE_BATTERY_V_MONITORING 0
 
 // Preferences schema version. Increment when the stored settings format changes.
-#define SETTINGS_VERSION         1
+#define SETTINGS_VERSION         2
 
 #define MAX_MESSAGE_LENGTH       512
 

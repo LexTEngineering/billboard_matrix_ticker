@@ -14,7 +14,8 @@ session over a temporary Wi-Fi SoftAP. Battery monitoring is not implemented.
 - LED matrix: 8×8 RGB LEDs
 - Matrix data GPIO: 14
 - Arduino IDE board selection used for this project: **ESP32S3 Dev Module**
-- Matrix rotation: `MATRIX_ROTATION` in `include/AppConfig.h` (currently `2`)
+- Matrix rotation: user-selectable in the browser setup page; default NeoMatrix
+  rotation is `2` (displayed as label `0`).
 - Pixel order: `MATRIX_PIXEL_ORDER` in `include/AppConfig.h` (currently `NEO_RGB`)
 - BOOT button: GPIO0, active-low; hold for 1.5 seconds to toggle configuration mode on/off
 
@@ -116,8 +117,10 @@ changes through `SettingsPrefStorage` and asks `Billboard` to redraw immediately
 `SettingsPrefStorage::begin()` returns whether the Preferences namespace opened
 successfully. When it does, `App::begin()` loads the saved settings into the
 model. Browser Apply operations persist accepted settings to NVS, and those
-settings are loaded again after reboot. If Preferences cannot be opened, the
-model retains its compiled defaults.
+settings are loaded again after reboot. The settings schema migration from
+version 1 preserves existing user settings and initializes the new matrix
+rotation preference to the previous hardcoded orientation. If Preferences
+cannot be opened, the model retains its compiled defaults.
 
 ## Default settings
 
@@ -130,6 +133,7 @@ Current defaults are defined in `include/AppConfig.h`:
 | Speed | 9 | 1–10 |
 | Brightness | 20 | 0–100 percentage |
 | Font ID | 1 | 1–16 accepted by `BillboardModel::sanitize()` |
+| Matrix rotation | 2 | NeoMatrix values 0–3; UI labels 0–3 map to values 2, 3, 0, 1 |
 
 The original text settings files are retained under
 `reference_original_settings/` as reference material; the current application
@@ -213,7 +217,9 @@ Connect to the Wi-Fi network configured in `include/AppConfig.h`:
 - Password: `AP_PASSWORD` (currently `billboard`; replace the shared development credential before product release)
 - Configuration page: `http://192.168.4.1`
 
-The browser page loads the current message, color, speed, brightness, and font.
+The browser page loads the current message, color, speed, brightness, font, and
+matrix rotation. The rotation dropdown displays labels 0–3, mapped to NeoMatrix
+rotation values 2, 3, 0, and 1 respectively.
 The message field accepts up to `MAX_MESSAGE_LENGTH` characters (currently 512)
 and displays four lines at a time. **Apply changes** validates the submitted
 values, writes them to Preferences/NVS,

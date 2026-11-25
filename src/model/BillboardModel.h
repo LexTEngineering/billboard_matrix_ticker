@@ -8,6 +8,7 @@ struct BillboardModel {
     uint8_t speed;
     uint8_t brightness;
     uint8_t fontId;
+    uint8_t matrixRotation;
 
     BillboardModel();
 

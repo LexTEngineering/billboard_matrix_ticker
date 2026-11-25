@@ -118,7 +118,7 @@ void Billboard::selectFonts() {
 				
       case 8:
 				selectedFont = &Kharon4aBold_5px;
-        textY_ = 7;
+        textY_ = 6;
 				break;
 				
       case 9:

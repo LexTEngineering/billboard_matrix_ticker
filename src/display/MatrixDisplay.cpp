@@ -12,9 +12,9 @@ MatrixDisplay::MatrixDisplay()
       canvas_(MATRIX_WIDTH, MATRIX_HEIGHT) {
 }
 
-void MatrixDisplay::begin(uint8_t brightness) {
+void MatrixDisplay::begin(uint8_t brightness, uint8_t rotation) {
     matrix_.begin();
-    matrix_.setRotation(MATRIX_ROTATION);
+    matrix_.setRotation(rotation);
     matrix_.setBrightness(brightness);
     matrix_.setTextWrap(false);
     matrix_.clear();

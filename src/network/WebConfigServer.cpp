@@ -86,7 +86,8 @@ void WebConfigServer::handleGetSettings() {
         "\",\"color\":\"" + jsonEscape(model_.color) +
         "\",\"speed\":" + String(model_.speed) +
         ",\"brightness\":" + String(model_.brightness) +
-        ",\"fontId\":" + String(model_.fontId) + "}";
+        ",\"fontId\":" + String(model_.fontId) +
+        ",\"matrixRotation\":" + String(model_.matrixRotation) + "}";
     sendJson(200, json);
 }
 
@@ -130,7 +131,7 @@ void WebConfigServer::handleApply() {
     candidate.color.trim();
     candidate.color.toUpperCase();
 
-    int speed = 0, brightness = 0, fontId = 0;
+    int speed = 0, brightness = 0, fontId = 0, matrixRotation = 0;
     if (candidate.message.length() == 0 || candidate.message.length() > MAX_MESSAGE_LENGTH) {
         sendJson(400, "{\"message\":\"Message must contain 1 to 512 characters.\"}");
         return;
@@ -141,14 +142,16 @@ void WebConfigServer::handleApply() {
     }      
     if (!parseIntegerArg("speed", 1, 10, speed) ||
         !parseIntegerArg("brightness", SETTINGS_BRIGHTNESS_MINIMUM, SETTINGS_BRIGHTNESS_LIMIT, brightness) ||
-        !parseIntegerArg("fontId", 1, SETTINGS_TOTAL_FONT_OPTIONS, fontId)) {
-        sendJson(400, "{\"message\":\"Speed, brightness, or font selection is invalid.\"}");
+        !parseIntegerArg("fontId", 1, SETTINGS_TOTAL_FONT_OPTIONS, fontId) ||
+        !parseIntegerArg("matrixRotation", 0, 3, matrixRotation)) {
+        sendJson(400, "{\"message\":\"Speed, brightness, font, or matrix rotation selection is invalid.\"}");
         return;
     }
 
     candidate.speed = static_cast<uint8_t>(speed);
     candidate.brightness = static_cast<uint8_t>(brightness);
     candidate.fontId = static_cast<uint8_t>(fontId);
+    candidate.matrixRotation = static_cast<uint8_t>(matrixRotation);
     candidate.sanitize();
 
     // Persist first. Do not replace the live model if NVS reports a failure.
@@ -158,6 +161,7 @@ void WebConfigServer::handleApply() {
     }
 
     model_ = candidate;
+    display_.matrix().setRotation(model_.matrixRotation);
     display_.setBrightnessFromSetting(model_.brightness);
     billboard_.applySettings();
     sendJson(200, "{\"message\":\"Settings applied and saved.\"}");

@@ -20,7 +20,7 @@ void App::begin() {
 
     model_.sanitize();
 
-    display_.begin(0);
+    display_.begin(0, model_.matrixRotation);
     display_.setBrightnessFromSetting(model_.brightness);
 
     thermalRunaway_.begin(millis());

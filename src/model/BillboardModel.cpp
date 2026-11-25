@@ -32,6 +32,7 @@ void BillboardModel::setDefaults() {
     speed = DEFAULT_SPEED;
     brightness = DEFAULT_BRIGHTNESS;
     fontId = DEFAULT_FONT;
+    matrixRotation = DEFAULT_MATRIX_ROTATION;
 }
 
 void BillboardModel::sanitize() {
@@ -67,5 +68,9 @@ void BillboardModel::sanitize() {
 
     if (fontId < 1 || fontId > SETTINGS_TOTAL_FONT_OPTIONS) {
         fontId = DEFAULT_FONT;
+    }
+
+    if (matrixRotation > 3) {
+        matrixRotation = DEFAULT_MATRIX_ROTATION;
     }
 }
