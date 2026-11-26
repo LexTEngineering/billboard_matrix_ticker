@@ -154,6 +154,20 @@ void WebConfigServer::handleApply() {
     candidate.matrixRotation = static_cast<uint8_t>(matrixRotation);
     candidate.sanitize();
 
+    // Skip persistence and display work when the submitted settings are unchanged.
+    const bool settingsChanged =
+        candidate.message != model_.message ||
+        candidate.color != model_.color ||
+        candidate.speed != model_.speed ||
+        candidate.brightness != model_.brightness ||
+        candidate.fontId != model_.fontId ||
+        candidate.matrixRotation != model_.matrixRotation;
+
+    if (!settingsChanged) {
+        sendJson(200, "{\"message\":\"Settings are already up to date.\"}");
+        return;
+    }
+
     // Persist first. Do not replace the live model if NVS reports a failure.
     if (!storage_.save(candidate)) {
         sendJson(500, "{\"message\":\"Settings could not be saved to nonvolatile storage.\"}");

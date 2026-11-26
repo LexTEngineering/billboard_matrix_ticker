@@ -127,7 +127,7 @@ form.addEventListener('submit',async e=>{
     const r=await fetch('/api/apply',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:data});
     const j=await r.json();
     if(!r.ok)throw Error(j.message||('HTTP '+r.status));
-    message('Applied and saved. Keep adjusting or exit when finished.','ok');
+    message(j.message || 'Applied and saved. Keep adjusting or exit when finished.','ok');
   }catch(err){message('Apply failed: '+err.message,'bad');}
 });
 $('exit').addEventListener('click',async()=>{

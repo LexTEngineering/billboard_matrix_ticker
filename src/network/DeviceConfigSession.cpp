@@ -16,8 +16,7 @@ bool DeviceConfigSession::start(uint32_t now) {
     if (active_) return true;
 
     WiFi.mode(WIFI_AP);
-    if (!WiFi.softAP(config_.ssid, config_.password, config_.channel,
-                     false, config_.maxConnections)) {
+    if (!WiFi.softAP(config_.ssid, config_.password, config_.channel, false, config_.maxConnections)) {
         Serial.println("[CONFIG SESSION] SoftAP startup failed.");
         WiFi.mode(WIFI_OFF);
         return false;
@@ -33,8 +32,7 @@ bool DeviceConfigSession::start(uint32_t now) {
     shutdownDue_ = false;
     active_ = true;
 
-    Serial.printf("[CONFIG SESSION] AP '%s' started at http://%s\n",
-                  config_.ssid, WiFi.softAPIP().toString().c_str());
+    Serial.printf("[CONFIG SESSION] AP '%s' started at http://%s\n", config_.ssid, WiFi.softAPIP().toString().c_str());
     return true;
 }
 

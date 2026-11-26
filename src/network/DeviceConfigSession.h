@@ -6,7 +6,7 @@
 // Reusable SoftAP/session lifecycle. It deliberately knows nothing about the
 // product settings, HTTP routes, or display.
 struct DeviceConfigSessionConfig {
-    const char* ssid = "BillboardBroach";
+    const char* ssid = "BillboardTicker";
     const char* password = "billboard"; // Development credential; replace before product release.
     uint8_t channel = 1;
     uint8_t maxConnections = 1;

@@ -48,9 +48,7 @@ bool SettingsPrefStorage::load(BillboardModel& model) {
     return true;
 }
 
-bool SettingsPrefStorage::migrate(
-    uint16_t storedVersion,
-    BillboardModel& model) {
+bool SettingsPrefStorage::migrate(uint16_t storedVersion, BillboardModel& model) {
 
     switch (storedVersion) {
         case 0:
