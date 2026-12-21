@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Lex Talkington @ LexTEngineering - Released under the MIT License
 #include "src/application/App.h"
 
 App app;

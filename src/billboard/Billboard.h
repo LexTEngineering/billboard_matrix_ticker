@@ -1,3 +1,4 @@
+// Copyright (c) 2026 Lex Talkington @ LexTEngineering - Released under the MIT License
 #pragma once
 
 #include <Arduino.h>
