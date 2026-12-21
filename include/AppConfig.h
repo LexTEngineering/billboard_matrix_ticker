@@ -7,6 +7,12 @@
 #define MATRIX_HEIGHT            8
 #define MATRIX_DATA_PIN          14
 
+// Capacitive touch input on GPIO4 (Touch channel T4).
+#define CONFIG_TOUCH_PIN                  4
+#define TOUCH_ACTIVATION_THRESHOLD 				50000UL
+#define APP_TOUCH_DIAGNOSTIC_INTERVAL_MS  250UL
+
+
 // Onboard BOOT button is active-low on GPIO0. It is sampled only after startup.
 #define BOOT_BUTTON_PIN          				0
 #define AP_BUTTON_HOLD_MS        				1500UL

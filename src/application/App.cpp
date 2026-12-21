@@ -49,6 +49,7 @@ void App::update() {
     const uint32_t now = millis();
 
     updateBootButton(now);
+    printTouchDiagnostic(now);
 
     billboard_.update(now);
 
@@ -137,6 +138,22 @@ void App::printMemoryStats(uint32_t now) {
         static_cast<unsigned>(stackHighWaterBytes)
     );
 }
+
+void App::printTouchDiagnostic(uint32_t now) {
+
+    if (static_cast<uint32_t>(now - lastTouchDiagnosticAt_) <
+        APP_TOUCH_DIAGNOSTIC_INTERVAL_MS) {
+        return;
+    }
+
+    lastTouchDiagnosticAt_ = now;
+
+    const uint32_t touchValue = touchRead(CONFIG_TOUCH_PIN);
+    Serial.printf("[TOUCH] GPIO%u raw: %lu\\n",
+                  CONFIG_TOUCH_PIN,
+                  static_cast<unsigned long>(touchValue));
+}
+
 
 void App::updateBootButton(uint32_t now) {
   
