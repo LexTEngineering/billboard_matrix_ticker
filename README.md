@@ -1,15 +1,12 @@
 # Billboard — Waveshare ESP32-S3-Matrix
 
-A class-based Arduino application port of the original RP2350 scrolling billboard
-to the [Waveshare ESP32-S3-Matrix](https://www.waveshare.com/esp32-s3-matrix.htm) (8×8 RGB LED matrix).
+A class-based Arduino scrolling billboard developed for the [Waveshare ESP32-S3-Matrix](https://www.waveshare.com/esp32-s3-matrix.htm) (8×8 RGB LED matrix).
 
-This project implements the scrolling display, configurable message appearance,
-ESP32 Preferences/NVS settings, and an initial browser-based configuration
-session over a temporary Wi-Fi SoftAP. Battery monitoring is not implemented — this is mean as a desktop type billboard display.
+This project implements the scrolling display, configurable message appearance, Preferences/NVS settings, and an initial browser-based configuration session over a temporary Wi-Fi SoftAP. Battery monitoring is not implemented — this is mean as a desktop type billboard display and my plan is to power this with 5V USB from a small rechargable battery bank.
 
 ## Hardware
 
-- Board: Waveshare ESP32-S3-Matrix
+- Board: [Waveshare ESP32-S3-Matrix](https://www.waveshare.com/esp32-s3-matrix.htm)
 - MCU: ESP32-S3
 - LED matrix: 8×8 RGB LEDs
 - Matrix data GPIO: 14
@@ -19,24 +16,12 @@ session over a temporary Wi-Fi SoftAP. Battery monitoring is not implemented —
 - Pixel order: `MATRIX_PIXEL_ORDER` in `include/AppConfig.h` (currently `NEO_RGB`)
 - Configuration touch input: GPIO4 (ESP32-S3 touch channel T4); hold for 1.5 seconds to toggle configuration mode on/off
 
-The original 10×6 canvas was changed to 8×8. Scrolling begins just beyond the
-right edge of the matrix. Font baselines and rotation are retained/adapted from
-the original project and should be checked on the physical board.
-
 ### Thermal caution
 
 Waveshare cautions that excessive LED brightness can heat the board. The
 application retains the original brightness-setting curve but caps the matrix
 brightness at `MATRIX_BRIGHTNESS_LIMIT` (currently 80/255). The default user
 brightness setting is 2 (mapped to 16/255).
-
-The board becoming warm is a reason to investigate, not a reason to assume a
-heatsink is the solution. The LED matrix, ESP32-S3 module, and power circuitry
-can each contribute heat. Check where the heat is concentrated and measure the
-board temperature under repeatable conditions before designing an enclosure or
-adding a heatsink. A heatsink only helps when it has a useful thermal path to
-the component that is actually overheating; it does not reduce the heat being
-generated.
 
 The ESP32-S3 includes an internal temperature sensor, but it measures the
 silicon temperature and is not an ambient or LED-panel temperature sensor.
@@ -54,6 +39,10 @@ Install these libraries through Arduino IDE Library Manager:
 
 The project also uses ESP32 Arduino-core facilities including `Preferences`,
 `esp_random()`, and the ESP32 system APIs.
+
+## SensorLib 0.1.6
+
+Per the waveshare example files for this board, this project includes a trimmed local version of the compatible SensorLib 0.1.6 version. In the eprocess of setting this lib up, a bug was discovered in a boolean-interger return type that has been patched in this local version. You can find this lib in src/SensorLib.
 
 ## Opening and building the project
 
@@ -147,10 +136,7 @@ in `src/network/web_config_page.h`.
 
 | Font ID | Font |
 |---:|---|
-| 1 | `PicopixelLex` |
 | 2 | `lexdigital_6pT` |
-| 3 | `Org_01_mod` |
-| 4 | `FixedBold_8px` |
 | 5 | `Kharon4aBold_5px` |
 | 6 | `Kharon4aV01_5px` |
 | 7 | `SwfitSlmFw_7px` |
@@ -225,7 +211,7 @@ the configuration perimeter while configuration mode is active.
 
 Connect to the Wi-Fi network configured in `include/AppConfig.h`:
 
-- SSID: `AP_SSID` (default `BillboardBroach`)
+- SSID: `AP_SSID` (default `BillboardTicker`)
 - Password: `AP_PASSWORD` (currently `billboard`; replace the shared development credential before product release)
 - Configuration page: `http://192.168.4.1`
 
@@ -304,15 +290,9 @@ interval; thermal state sampling is independent and more frequent.
 
 ## Future work intentionally not implemented
 
-- Optional battery monitoring.
 - Per-device SoftAP credentials and a secure provisioning/onboarding flow before product release.
 - More complete browser/AP session testing on hardware, including phone sleep,
   Wi-Fi roaming, and repeated apply/exit cycles.
-- Enclosure thermal characterization and validation/refinement of the initial software thermal-protection thresholds.
-
-`USE_BATTERY_V_MONITORING` is currently `0`. The earlier proposed charger-board
-monitor output and its voltage scaling must be verified against the actual
-wiring and selected ESP32-S3 ADC pin before implementing battery measurement.
 
 ## Initial hardware validation checklist
 
