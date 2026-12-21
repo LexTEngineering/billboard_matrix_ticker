@@ -17,7 +17,7 @@ session over a temporary Wi-Fi SoftAP. Battery monitoring is not implemented —
 - Matrix rotation: user-selectable in the browser setup page; default NeoMatrix
   rotation is `2` (displayed as label `0`).
 - Pixel order: `MATRIX_PIXEL_ORDER` in `include/AppConfig.h` (currently `NEO_RGB`)
-- BOOT button: GPIO0, active-low; hold for 1.5 seconds to toggle configuration mode on/off
+- Configuration touch input: GPIO4 (ESP32-S3 touch channel T4); hold for 1.5 seconds to toggle configuration mode on/off
 
 The original 10×6 canvas was changed to 8×8. Scrolling begins just beyond the
 right edge of the matrix. Font baselines and rotation are retained/adapted from
@@ -216,11 +216,11 @@ prevent standalone startup when no computer is connected.
 
 ## Browser configuration mode
 
-Hold the onboard BOOT button (GPIO0, active-low) for 1.5 seconds to toggle the
+Touch the GPIO4 touch pad and hold for 1.5 seconds to toggle the
 configuration access point. When the AP is inactive, a long press starts it.
-Release the button, then hold it again for 1.5 seconds to stop the HTTP server
-and disconnect the AP. Each hold triggers only once; the button does not need
-to remain pressed after the action. The matrix continues scrolling and draws
+Release the touch pad, then touch and hold it again for 1.5 seconds to stop the
+HTTP server and disconnect the AP. Each hold triggers only once; the touch pad
+does not need to remain touched after the action. The matrix continues scrolling and draws
 the configuration perimeter while configuration mode is active.
 
 Connect to the Wi-Fi network configured in `include/AppConfig.h`:
@@ -229,7 +229,8 @@ Connect to the Wi-Fi network configured in `include/AppConfig.h`:
 - Password: `AP_PASSWORD` (currently `billboard`; replace the shared development credential before product release)
 - Configuration page: `http://192.168.4.1`
 
-The browser page loads the current message, color, speed, brightness, font, and
+The touch activation threshold is defined by `TOUCH_ACTIVATION_THRESHOLD` in
+`include/AppConfig.h`. The browser page loads the current message, color, speed, brightness, font, and
 matrix rotation. The rotation dropdown displays labels 0–3, mapped to NeoMatrix
 rotation values 2, 3, 0, and 1 respectively.
 The message field accepts up to `MAX_MESSAGE_LENGTH` characters (currently 512)

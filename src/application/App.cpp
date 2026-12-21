@@ -27,8 +27,6 @@ void App::begin() {
 
     billboard_.begin();
 
-    pinMode(BOOT_BUTTON_PIN, INPUT_PULLUP);
-
     DeviceConfigSessionConfig sessionConfig;
     sessionConfig.ssid = AP_SSID;
     sessionConfig.password = AP_PASSWORD;
@@ -48,8 +46,7 @@ void App::update() {
 
     const uint32_t now = millis();
 
-    updateBootButton(now);
-    printTouchDiagnostic(now);
+    updateTouchInput(now);
 
     billboard_.update(now);
 
@@ -139,46 +136,32 @@ void App::printMemoryStats(uint32_t now) {
     );
 }
 
-void App::printTouchDiagnostic(uint32_t now) {
+void App::updateTouchInput(uint32_t now) {
 
-    if (static_cast<uint32_t>(now - lastTouchDiagnosticAt_) <
-        APP_TOUCH_DIAGNOSTIC_INTERVAL_MS) {
+    if (static_cast<uint32_t>(now - lastTouchCheckAt_) <
+        APP_TOUCH_POLL_INTERVAL_MS) {
         return;
     }
 
-    lastTouchDiagnosticAt_ = now;
+    lastTouchCheckAt_ = now;
 
-    const uint32_t touchValue = touchRead(CONFIG_TOUCH_PIN);
-    Serial.printf("[TOUCH] GPIO%u raw: %lu\\n",
-                  CONFIG_TOUCH_PIN,
-                  static_cast<unsigned long>(touchValue));
-}
+    const bool touched =
+        touchRead(CONFIG_TOUCH_PIN) > TOUCH_ACTIVATION_THRESHOLD;
 
-
-void App::updateBootButton(uint32_t now) {
-  
-    if (static_cast<uint32_t>(now - lastButtonCheckAt_) < APP_BUTTON_POLL_INTERVAL_MS) {
+    if (!touched) {
+        touchPressedAt_ = 0;
+        touchHoldTriggered_ = false;
         return;
     }
 
-    lastButtonCheckAt_ = now;
-
-    const bool pressed = digitalRead(BOOT_BUTTON_PIN) == LOW;
-
-    if (!pressed) {
-        bootButtonPressedAt_ = 0;
-        bootButtonHoldTriggered_ = false;
+    if (touchPressedAt_ == 0) {
+        touchPressedAt_ = now;
         return;
     }
 
-    if (bootButtonPressedAt_ == 0) {
-        bootButtonPressedAt_ = now;
-        return;
-    }
-
-    if (!bootButtonHoldTriggered_ &&
-        static_cast<uint32_t>(now - bootButtonPressedAt_) >= AP_BUTTON_HOLD_MS) {
-        bootButtonHoldTriggered_ = true;
+    if (!touchHoldTriggered_ &&
+        static_cast<uint32_t>(now - touchPressedAt_) >= AP_TOUCH_HOLD_MS) {
+        touchHoldTriggered_ = true;
         if (!webConfigServer_.isActive()) {
             if (webConfigServer_.start(now)) {
                 display_.setConfigurationIndicator(true);
@@ -187,11 +170,10 @@ void App::updateBootButton(uint32_t now) {
                 Serial.println("[APP] Could not start configuration mode.");
             }
         } else {
-            // A second deliberate hold toggles configuration mode off.
+            // A second deliberate touch-and-hold toggles configuration mode off.
             webConfigServer_.stop();
             display_.setConfigurationIndicator(false);
-            Serial.println("[APP] Configuration mode stopped by BOOT button.");
+            Serial.println("[APP] Configuration mode stopped by touch input.");
         }
     }
 }
-

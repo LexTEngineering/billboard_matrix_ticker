@@ -7,16 +7,11 @@
 #define MATRIX_HEIGHT            8
 #define MATRIX_DATA_PIN          14
 
-// Capacitive touch input on GPIO4 (Touch channel T4).
+// Capacitive touch input on GPIO4 (ESP32-S3 touch channel T4).
 #define CONFIG_TOUCH_PIN                  4
-#define TOUCH_ACTIVATION_THRESHOLD 				50000UL
-#define APP_TOUCH_DIAGNOSTIC_INTERVAL_MS  250UL
-
-
-// Onboard BOOT button is active-low on GPIO0. It is sampled only after startup.
-#define BOOT_BUTTON_PIN          				0
-#define AP_BUTTON_HOLD_MS        				1500UL
-#define APP_BUTTON_POLL_INTERVAL_MS 		10UL
+#define TOUCH_ACTIVATION_THRESHOLD        50000UL
+#define AP_TOUCH_HOLD_MS                  1500UL
+#define APP_TOUCH_POLL_INTERVAL_MS        10UL
 #define AP_SSID                  				"BillboardBroach"
 #define AP_PASSWORD              				"billboard" // Change for a product build; minimum 8 characters.
 #define AP_CHANNEL               				1
@@ -67,7 +62,7 @@
 #define MAX_MESSAGE_LENGTH       512
 
 // Defaults are taken from the uploaded SD-card settings files.
-#define DEFAULT_MESSAGE          "Press and hold the boot button to enter setup mode. Then, connect your wifi phone to the BillboardBroach network. Once connected, visit http://192.168.4.1 in the phone browser."
+#define DEFAULT_MESSAGE          "Press and hold the touch pad to enter setup mode. Then, connect your wifi phone to the BillboardBroach network. Once connected, visit http://192.168.4.1 in the phone browser."
 #define DEFAULT_COLOR            "RAINBOW"
 #define DEFAULT_SPEED            9 // 1-10
 #define DEFAULT_BRIGHTNESS       20 // 0-100 user-facing percentage
