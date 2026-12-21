@@ -1,4 +1,5 @@
 #include "src/application/App.h"
+#include "src/SensorLib/src/SensorQMI8658.hpp"
 
 App app;
 
