@@ -593,7 +593,7 @@ public:
     {
         accelEn = true;
         // LEXEDIT: removing this: return setRegisterBit(QMI8658_REG_CTRL7, 0) == DEV_WIRE_NONE;
-        // And adding this:
+        // And adding this to fix the issue:
         return setRegisterBit(QMI8658_REG_CTRL7, 0);
     }
 
@@ -619,8 +619,8 @@ public:
     {
         gyroEn = true;
         // LEXEDIT: removing this:  return setRegisterBit(QMI8658_REG_CTRL7, 1) == DEV_WIRE_NONE;
-        // And adding this:
-        return setRegisterBit(QMI8658_REG_CTRL7, 0);
+        // And adding this to fix the issue:
+        return setRegisterBit(QMI8658_REG_CTRL7, 1);
     }
 
     bool disableGyroscope()
