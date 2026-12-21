@@ -1,7 +1,7 @@
 # Billboard — Waveshare ESP32-S3-Matrix
 
 A class-based Arduino application port of the original RP2350 scrolling billboard
-to the Waveshare ESP32-S3-Matrix (8×8 RGB LED matrix).
+to the [Waveshare ESP32-S3-Matrix](https://www.waveshare.com/esp32-s3-matrix.htm) (8×8 RGB LED matrix).
 
 This project implements the scrolling display, configurable message appearance,
 ESP32 Preferences/NVS settings, and an initial browser-based configuration
