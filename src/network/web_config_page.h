@@ -48,14 +48,11 @@ button{border:0;border-radius:10px;padding:14px 16px;font:inherit;font-weight:70
                             <label for="brightness">Brightness</label><div class="rangeRow"><input id="brightness" name="brightness" type="range" min="0" max="100"><output id="brightnessValue"></output></div>
                               <label for="fontId">Font</label>
                                 <select id="fontId" name="fontId">
-                                  <option value="1">Font 1</option>
-                                  <option value="2">Font 2</option>
-                                  <option value="3">Font 3</option>
-                                  <option value="4">Font 4</option>
-                                  <option value="5">Font 5</option>
-                                  <option value="6">Font 6</option>
-                                  <option value="7">Font 7</option>
-                                  <option value="8">Font 8</option>
+                                  <option value="2">Font 1</option>
+                                  <option value="5">Font 2</option>
+                                  <option value="6">Font 3</option>
+                                  <option value="7">Font 4</option>
+                                  <option value="8">Font 5</option>
                                 </select>
                                       
                                 <label for="matrixRotation">Matrix rotation</label>
@@ -64,6 +61,12 @@ button{border:0;border-radius:10px;padding:14px 16px;font:inherit;font-weight:70
                                   <option value="3">1</option>
                                   <option value="0">2</option>
                                   <option value="1">3</option>
+                                </select>
+
+                                <label for="autoRotateScreen">Use Auto Rotation</label>
+                                <select id="autoRotateScreen" name="autoRotateScreen">
+                                  <option value="0">No</option>
+                                  <option value="1">Yes</option>
                                 </select>
 
                                 <button class="primary" type="submit">Apply changes</button>
@@ -108,7 +111,7 @@ $('customHex').addEventListener('input',()=>{
   if(isHexColor(value))$('customColor').value=value;
 });
 ['speed','brightness'].forEach(id=>$(id).addEventListener('input',()=>$(id+'Value').value=$(id).value));
-async function loadSettings(){try{const r=await fetch('/api/settings',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const s=await r.json();$('message').value=s.message;setColor(s.color);$('speed').value=s.speed;$('brightness').value=s.brightness;$('fontId').value=s.fontId;$('matrixRotation').value=s.matrixRotation;$('speedValue').value=s.speed;$('brightnessValue').value=s.brightness;message('Current settings loaded.','ok');}catch(e){message('Could not load settings: '+e.message,'bad');}}
+async function loadSettings(){try{const r=await fetch('/api/settings',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const s=await r.json();$('message').value=s.message;setColor(s.color);$('speed').value=s.speed;$('brightness').value=s.brightness;$('fontId').value=s.fontId;$('matrixRotation').value=s.matrixRotation;$('autoRotateScreen').value=s.autoRotateScreen?'1':'0';$('speedValue').value=s.speed;$('brightnessValue').value=s.brightness;message('Current settings loaded.','ok');}catch(e){message('Could not load settings: '+e.message,'bad');}}
 form.addEventListener('submit',async e=>{
   e.preventDefault();
   let color=$('color').value;
@@ -121,7 +124,7 @@ form.addEventListener('submit',async e=>{
     }
     color=color.toUpperCase();
   }
-  const data=new URLSearchParams({message:$('message').value,color,speed:$('speed').value,brightness:$('brightness').value,fontId:$('fontId').value,matrixRotation:$('matrixRotation').value});
+  const data=new URLSearchParams({message:$('message').value,color,speed:$('speed').value,brightness:$('brightness').value,fontId:$('fontId').value,matrixRotation:$('matrixRotation').value,autoRotateScreen:$('autoRotateScreen').value});
   message('Applying settings…');
   try{
     const r=await fetch('/api/apply',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:data});

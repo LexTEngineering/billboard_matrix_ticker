@@ -1,10 +1,10 @@
 #include "Billboard.h"
 #include "../../include/AppConfig.h"
 
-#include "../fonts/PicopixelLex.h"
+// #include "../fonts/PicopixelLex.h"
 #include "../fonts/lexdigital_6pT.h"
-#include "../fonts/Org_01_mod.h"
-#include "../fonts/FixedBold_8px.h"
+// #include "../fonts/Org_01_mod.h"
+// #include "../fonts/FixedBold_8px.h"
 #include "../fonts/Kharon4aBold_5px.h"
 #include "../fonts/Kharon4aV01_5px.h"
 #include "../fonts/SwfitSlmFw_7px.h"
@@ -69,40 +69,21 @@ void Billboard::update(uint32_t now) {
 }
 
 void Billboard::selectFonts() {
-    const GFXfont* selectedFont = &PicopixelLex;
+    const GFXfont* selectedFont = &lexdigital_6pT;
     /*
-    <option value="1">Font 1</option> PicopixelLex
-    <option value="2">Font 2</option> lexdigital_6pT
-    <option value="3">Font 3</option> Org_01_mod
-    <option value="4">Font 4</option> FixedBold_8px
-    <option value="5">Font 5</option> Kharon4aBold_5px
-    <option value="6">Font 6</option> Kharon4aV01_5px
-    <option value="7">Font 7</option> SwfitSlmFw_7px
-    <option value="8">Font 8</option> SwfitSlmFw_8px
-*/
+    // <option value="2">Font 1</option>
+    // <option value="5">Font 2</option>
+    // <option value="6">Font 3</option>
+    // <option value="7">Font 4</option>
+    // <option value="8">Font 5</option>
+    */
     
     switch (model_.fontId) {
-        
-      case 1:
-        selectedFont = &PicopixelLex; // DONE
-        textY_ = 5;
-				break;
-
       case 2:
         selectedFont = &lexdigital_6pT; // DONE
         textY_ = 6;
 				break;
 
-      case 3:
-        selectedFont = &Org_01_mod; // DONE
-        textY_ = 5;
-				break;
-
-      case 4:
-				selectedFont = &FixedBold_8px; // DONE
-        textY_ = 6;
-				break;
-				
       case 5:
 				selectedFont = &Kharon4aBold_5px; // DONE
         textY_ = 6;
@@ -124,7 +105,7 @@ void Billboard::selectFonts() {
 				break;
 				
         default:
-          selectedFont = &PicopixelLex;
+          selectedFont = &lexdigital_6pT;
           textY_ = 5;
           break;
     }

@@ -592,7 +592,9 @@ public:
     bool enableAccelerometer()
     {
         accelEn = true;
-        return setRegisterBit(QMI8658_REG_CTRL7, 0) == DEV_WIRE_NONE;
+        // LEXEDIT: removing this: return setRegisterBit(QMI8658_REG_CTRL7, 0) == DEV_WIRE_NONE;
+        // And adding this:
+        return setRegisterBit(QMI8658_REG_CTRL7, 0);
     }
 
     bool disableAccelerometer()
@@ -616,7 +618,9 @@ public:
     bool enableGyroscope()
     {
         gyroEn = true;
-        return setRegisterBit(QMI8658_REG_CTRL7, 1) == DEV_WIRE_NONE;
+        // LEXEDIT: removing this:  return setRegisterBit(QMI8658_REG_CTRL7, 1) == DEV_WIRE_NONE;
+        // And adding this:
+        return setRegisterBit(QMI8658_REG_CTRL7, 0);
     }
 
     bool disableGyroscope()

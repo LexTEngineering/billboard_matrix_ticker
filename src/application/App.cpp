@@ -1,5 +1,6 @@
 #include "App.h"
 #include "../../include/AppConfig.h"
+#include <math.h>
 
 #include <esp_system.h>
 #include <esp_heap_caps.h>
@@ -21,6 +22,10 @@ void App::begin() {
     model_.sanitize();
 
     display_.begin(0, model_.matrixRotation);
+    appliedRotation_ = model_.matrixRotation;
+    if (model_.autoRotateScreen) {
+        beginImu();
+    }
     display_.setBrightnessFromSetting(model_.brightness);
 
     thermalRunaway_.begin(millis());
@@ -52,13 +57,15 @@ void App::update() {
 
     webConfigServer_.update(now);
 
+    updateAutoRotation(now);
+
     display_.setConfigurationIndicator(webConfigServer_.isActive()); // Indicator follows the server's real active state, including an automatic timeout or browser-requested exit.
     
     updateThermalProtection(now);
 
     printChipTemperature(now);
 
-    printMemoryStats(now);
+    // printMemoryStats(now);
     
 }
 
@@ -107,7 +114,7 @@ void App::printChipTemperature(uint32_t now) {
   
   float tempC = temperatureRead();
   float tempF = (tempC * 1.8f) + 32.0f;
-  Serial.printf("Chip Temperature: %.2f °F\n", tempF);
+  // Serial.printf("Chip Temperature: %.2f °F\n", tempF);
 }
 
 
@@ -177,3 +184,148 @@ void App::updateTouchInput(uint32_t now) {
         }
     }
 }
+
+/*
+  int configResult = imu_.configAccelerometer(
+      SensorQMI8658::ACC_RANGE_2G,
+      SensorQMI8658::ACC_ODR_LOWPOWER_21Hz,
+      SensorQMI8658::LPF_MODE_0,
+      true,
+      false
+  );
+
+  Serial.printf("[IMU] WHOAMI: 0x%02X | Config result: %d\n",
+                imu_.whoAmI(), configResult);
+
+  bool enabled = imu_.enableAccelerometer();
+
+  Serial.printf("[IMU] Enable result: %s\n",
+                enabled ? "SUCCESS" : "FAILED");
+
+  if (configResult != 0 || !enabled) {
+      imuReady_ = false;
+      Serial.println("[IMU] Setup failed; using manual rotation.");
+      return;
+  }*/
+
+void App::beginImu() {
+
+    // SensorQMI8658::begin() configures Wire with the board's dedicated pins.
+    // A failed sensor must never prevent the billboard from starting.
+    imuInitAttempted_ = true;
+
+    if (!imu_.begin(Wire, QMI8658_L_SLAVE_ADDRESS, IMU_I2C_SDA_PIN, IMU_I2C_SCL_PIN)) {
+        imuReady_ = false;
+        Serial.println("[IMU] QMI8658 not detected; using manual rotation.");
+        return;
+    }
+
+    int configResult = imu_.configAccelerometer(
+        SensorQMI8658::ACC_RANGE_2G,
+        SensorQMI8658::ACC_ODR_LOWPOWER_21Hz,
+        SensorQMI8658::LPF_MODE_0,
+        true,
+        false
+    );
+        
+
+    Serial.printf("[IMU] Config result: %d\n", configResult);
+
+    bool enabled = imu_.enableAccelerometer();
+
+    Serial.printf("[IMU] Enable result: %s\n", enabled ? "SUCCESS" : "FAILED");
+
+    if (configResult != 0 || !enabled) {
+        imuReady_ = false;
+        Serial.println("[IMU] Setup failed; using manual rotation.");
+        return;
+    }
+
+    imuReady_ = true;
+    lastImuPollAt_ = millis();
+
+    Serial.printf("[IMU] QMI8658 ready (ID 0x%02X), accelerometer only.\n", imu_.getChipID());
+}
+
+
+void App::updateAutoRotation(uint32_t now) {
+    if (model_.autoRotateScreen && !imuInitAttempted_) {
+        beginImu();
+    }
+
+    if (!model_.autoRotateScreen || !imuReady_) {
+        if (appliedRotation_ != model_.matrixRotation) {
+            display_.matrix().setRotation(model_.matrixRotation);
+            appliedRotation_ = model_.matrixRotation;
+        }
+        pendingRotationSamples_ = 0;
+        return;
+    }
+
+    if (static_cast<uint32_t>(now - lastImuPollAt_) < IMU_POLL_INTERVAL_MS) {
+        return;
+    }
+    lastImuPollAt_ = now;
+
+    if (!imu_.getDataReady()) {
+        return;
+    }
+
+    float x = 0.0f, y = 0.0f, z = 0.0f;
+    if (!imu_.getAccelerometer(x, y, z)) {
+        return;
+    }
+
+    // Ignore near-flat/ambiguous readings. The dominant horizontal gravity
+    // axis determines orientation; sign distinguishes the two directions.
+    const float ax = fabsf(x);
+    const float ay = fabsf(y);
+    if (ax < 0.65f && ay < 0.65f) {
+        pendingRotationSamples_ = 0;
+        return;
+    }
+
+    uint8_t detectedRotation;
+    if (ax >= ay) {
+        detectedRotation = (x >= 0.0f) ? 0 : 2;
+    } else {
+        detectedRotation = (y >= 0.0f) ? 1 : 3;
+    }
+
+    if (detectedRotation != pendingRotation_) {
+        pendingRotation_ = detectedRotation;
+        pendingRotationSamples_ = 1;
+        return;
+    }
+
+    if (pendingRotationSamples_ < IMU_STABLE_SAMPLE_COUNT) {
+        ++pendingRotationSamples_;
+    }
+
+    if (pendingRotationSamples_ >= IMU_STABLE_SAMPLE_COUNT &&
+        detectedRotation != appliedRotation_) {
+        display_.matrix().setRotation(detectedRotation);
+        appliedRotation_ = detectedRotation;
+    }
+}
+/*
+int configResult = imu_.configAccelerometer(
+    SensorQMI8658::ACC_RANGE_2G,
+    SensorQMI8658::ACC_ODR_LOWPOWER_21Hz,
+    SensorQMI8658::LPF_MODE_0,
+    true,
+    false
+);
+
+Serial.printf("[IMU] WHOAMI: 0x%02X | Config result: %d\n", imu_.whoAmI(), configResult);
+
+bool enabled = imu_.enableAccelerometer();
+
+Serial.printf("[IMU] Enable result: %s\n", enabled ? "SUCCESS" : "FAILED");
+
+if (configResult != 0 || !enabled) {
+    imuReady_ = false;
+    Serial.println("[IMU] Setup failed; using manual rotation.");
+    return;
+}
+*/

@@ -33,6 +33,7 @@ void BillboardModel::setDefaults() {
     brightness = DEFAULT_BRIGHTNESS;
     fontId = DEFAULT_FONT;
     matrixRotation = DEFAULT_MATRIX_ROTATION;
+    autoRotateScreen = false;
 }
 
 void BillboardModel::sanitize() {
@@ -72,5 +73,6 @@ void BillboardModel::sanitize() {
 
     if (matrixRotation > 3) {
         matrixRotation = DEFAULT_MATRIX_ROTATION;
+    autoRotateScreen = false;
     }
 }

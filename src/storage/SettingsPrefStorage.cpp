@@ -43,6 +43,7 @@ bool SettingsPrefStorage::load(BillboardModel& model) {
     model.brightness = preferences_.getUChar("bright", DEFAULT_BRIGHTNESS);
     model.fontId = preferences_.getUChar("font", DEFAULT_FONT);
     model.matrixRotation = preferences_.getUChar("rotation", DEFAULT_MATRIX_ROTATION);
+    model.autoRotateScreen = preferences_.getBool("autoRotate", false);
 
     model.sanitize();
     return true;
@@ -56,6 +57,19 @@ bool SettingsPrefStorage::migrate(uint16_t storedVersion, BillboardModel& model)
             model.setDefaults();
             return true;
 
+        case 2:
+            // Version 2 added manual matrix rotation. Preserve it and default
+            // the new automatic-rotation preference to off.
+            model.message = preferences_.getString("message", DEFAULT_MESSAGE);
+            model.color = preferences_.getString("color", DEFAULT_COLOR);
+            model.speed = preferences_.getUChar("speed", DEFAULT_SPEED);
+            model.brightness = preferences_.getUChar("bright", DEFAULT_BRIGHTNESS);
+            model.fontId = preferences_.getUChar("font", DEFAULT_FONT);
+            model.matrixRotation = preferences_.getUChar("rotation", DEFAULT_MATRIX_ROTATION);
+            model.autoRotateScreen = false;
+            model.sanitize();
+            return true;
+
         case 1:
             // Version 1 did not include matrix rotation. Preserve all existing
             // user settings and initialize the new preference to its old
@@ -66,6 +80,7 @@ bool SettingsPrefStorage::migrate(uint16_t storedVersion, BillboardModel& model)
             model.brightness = preferences_.getUChar("bright", DEFAULT_BRIGHTNESS);
             model.fontId = preferences_.getUChar("font", DEFAULT_FONT);
             model.matrixRotation = DEFAULT_MATRIX_ROTATION;
+            model.autoRotateScreen = false;
             model.sanitize();
             return true;
 
@@ -89,6 +104,7 @@ bool SettingsPrefStorage::save(const BillboardModel& model) {
     ok &= preferences_.putUChar("bright", cleanSettings.brightness) > 0;
     ok &= preferences_.putUChar("font", cleanSettings.fontId) > 0;
     ok &= preferences_.putUChar("rotation", cleanSettings.matrixRotation) > 0;
+    ok &= preferences_.putBool("autoRotate", cleanSettings.autoRotateScreen);
     ok &= preferences_.putUShort("version", SETTINGS_VERSION) > 0;
 
     return ok;

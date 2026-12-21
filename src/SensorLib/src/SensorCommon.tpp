@@ -538,8 +538,32 @@ protected:
             return false;
         }
         return  writeRegister(registers, (val | (_BV(bit)))) == 0;
-    }
+    } 
+		/* // LEXEDIT TEST FOR FIGURING OUT IMU ISSUE:
+		bool inline setRegisterBit(int registers, uint8_t bit)
+		{
+		    int val = readRegister(registers);
 
+		    Serial.printf("[IMU DEBUG] Read CTRL register 0x%02X = 0x%02X\n",
+		                  registers, val);
+
+		    if (val == DEV_WIRE_ERR) {
+		        Serial.println("[IMU DEBUG] Register read failed.");
+		        return false;
+		    }
+
+		    int newVal = val | _BV(bit);
+
+		    Serial.printf("[IMU DEBUG] Writing 0x%02X to register 0x%02X\n",
+		                  newVal, registers);
+
+		    int result = writeRegister(registers, newVal);
+
+		    Serial.printf("[IMU DEBUG] Write result: %d\n", result);
+
+		    return result == DEV_WIRE_NONE;
+		}
+		*/
     bool inline getRegisterBit(int registers, uint8_t bit)
     {
         int val = readRegister(registers);

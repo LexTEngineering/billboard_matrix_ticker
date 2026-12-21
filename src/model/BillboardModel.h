@@ -9,6 +9,7 @@ struct BillboardModel {
     uint8_t brightness;
     uint8_t fontId;
     uint8_t matrixRotation;
+    bool autoRotateScreen;
 
     BillboardModel();
 

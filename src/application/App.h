@@ -7,6 +7,7 @@
 #include "../network/DeviceConfigSession.h"
 #include "../network/WebConfigServer.h"
 #include "ThermalRunaway.h"
+#include "../SensorLib/src/SensorQMI8658.hpp"
 
 class App {
 public:
@@ -19,6 +20,16 @@ private:
     void printChipTemperature(uint32_t now);
     void printMemoryStats(uint32_t now);
     void updateTouchInput(uint32_t now);
+    void beginImu();
+    void updateAutoRotation(uint32_t now);
+
+    SensorQMI8658 imu_;
+    bool imuReady_ = false;
+    bool imuInitAttempted_ = false;
+    uint32_t lastImuPollAt_ = 0;
+    uint8_t pendingRotation_ = 0;
+    uint8_t pendingRotationSamples_ = 0;
+    uint8_t appliedRotation_ = 0;
 
     ThermalRunaway thermalRunaway_;
     BillboardModel model_;
