@@ -258,6 +258,8 @@ The current source loads Preferences at startup when the namespace opens
 successfully. Browser Apply operations save accepted settings to NVS, and those
 settings are loaded again after reboot.
 
+![Billboard Ticker HTML Interface](images/html_interface.png)
+
 ## Brightness mapping
 
 The user-facing brightness setting is an integer percentage from 0 to 100.
