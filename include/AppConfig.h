@@ -70,7 +70,7 @@
 #define MAX_MESSAGE_LENGTH       512
 
 // Defaults are taken from the uploaded SD-card settings files.
-#define DEFAULT_MESSAGE          "Press and hold the touch pad to enter setup mode. Then, connect your wifi phone to the BillboardBroach network. Once connected, visit http://192.168.4.1 in the phone browser."
+#define DEFAULT_MESSAGE          "Press and hold the touch pad to enter setup mode. Then, connect your wifi phone to the BillboardTicker network. Once connected, visit http://192.168.4.1 in the phone browser."
 #define DEFAULT_COLOR            "RAINBOW"
 #define DEFAULT_SPEED            9 // 1-10
 #define DEFAULT_BRIGHTNESS       20 // 0-100 user-facing percentage

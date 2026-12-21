@@ -78,23 +78,17 @@ void App::updateThermalProtection(uint32_t now) {
         switch (state) {
     
             case ThermalRunaway::State::NORMAL:
-                Serial.printf("[THERMAL] Normal: %.1f C / %.1f F. Restoring display.\n",
-                              thermalRunaway_.temperatureC(),
-                              thermalRunaway_.temperatureF());
+                // Serial.printf("[THERMAL] Normal: %.1f C / %.1f F. Restoring display.\n", thermalRunaway_.temperatureC(), thermalRunaway_.temperatureF());
                 display_.setThermalProtection(false, now);
                 display_.setBrightnessFromSetting(model_.brightness);
                 break;
 
             case ThermalRunaway::State::WARNING:
-                Serial.printf("[THERMAL] Warning: %.1f C / %.1f F.\n",
-                              thermalRunaway_.temperatureC(),
-                              thermalRunaway_.temperatureF());
+                // Serial.printf("[THERMAL] Warning: %.1f C / %.1f F.\n", thermalRunaway_.temperatureC(), thermalRunaway_.temperatureF());
                 break;
 
             case ThermalRunaway::State::PROTECTION:
-                Serial.printf("[THERMAL] PROTECTION: %.1f C / %.1f F. Reducing display activity.\n",
-                              thermalRunaway_.temperatureC(),
-                              thermalRunaway_.temperatureF());
+                // Serial.printf("[THERMAL] PROTECTION: %.1f C / %.1f F. Reducing display activity.\n", thermalRunaway_.temperatureC(), thermalRunaway_.temperatureF());
                 display_.setThermalProtection(true, now);
                 break;
         }
@@ -185,29 +179,6 @@ void App::updateTouchInput(uint32_t now) {
     }
 }
 
-/*
-  int configResult = imu_.configAccelerometer(
-      SensorQMI8658::ACC_RANGE_2G,
-      SensorQMI8658::ACC_ODR_LOWPOWER_21Hz,
-      SensorQMI8658::LPF_MODE_0,
-      true,
-      false
-  );
-
-  Serial.printf("[IMU] WHOAMI: 0x%02X | Config result: %d\n",
-                imu_.whoAmI(), configResult);
-
-  bool enabled = imu_.enableAccelerometer();
-
-  Serial.printf("[IMU] Enable result: %s\n",
-                enabled ? "SUCCESS" : "FAILED");
-
-  if (configResult != 0 || !enabled) {
-      imuReady_ = false;
-      Serial.println("[IMU] Setup failed; using manual rotation.");
-      return;
-  }*/
-
 void App::beginImu() {
 
     // SensorQMI8658::begin() configures Wire with the board's dedicated pins.
@@ -229,11 +200,11 @@ void App::beginImu() {
     );
         
 
-    Serial.printf("[IMU] Config result: %d\n", configResult);
+    // Serial.printf("[IMU] Config result: %d\n", configResult);
 
     bool enabled = imu_.enableAccelerometer();
 
-    Serial.printf("[IMU] Enable result: %s\n", enabled ? "SUCCESS" : "FAILED");
+    // Serial.printf("[IMU] Enable result: %s\n", enabled ? "SUCCESS" : "FAILED");
 
     if (configResult != 0 || !enabled) {
         imuReady_ = false;
@@ -308,24 +279,3 @@ void App::updateAutoRotation(uint32_t now) {
         appliedRotation_ = detectedRotation;
     }
 }
-/*
-int configResult = imu_.configAccelerometer(
-    SensorQMI8658::ACC_RANGE_2G,
-    SensorQMI8658::ACC_ODR_LOWPOWER_21Hz,
-    SensorQMI8658::LPF_MODE_0,
-    true,
-    false
-);
-
-Serial.printf("[IMU] WHOAMI: 0x%02X | Config result: %d\n", imu_.whoAmI(), configResult);
-
-bool enabled = imu_.enableAccelerometer();
-
-Serial.printf("[IMU] Enable result: %s\n", enabled ? "SUCCESS" : "FAILED");
-
-if (configResult != 0 || !enabled) {
-    imuReady_ = false;
-    Serial.println("[IMU] Setup failed; using manual rotation.");
-    return;
-}
-*/
